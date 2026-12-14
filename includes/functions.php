@@ -21,6 +21,9 @@ function current_user(): ?array
 function require_login(): void
 {
     if (!current_user()) {
+        if (is_ajax_request()) {
+            json_response(["ok" => false, "error" => "Sign in to continue."], 401);
+        }
         $_SESSION["flash"] = [
             "type" => "info",
             "message" => "Sign in to continue.",
@@ -69,9 +72,25 @@ function csrf_field(): string
 function verify_csrf(): void
 {
     if (!hash_equals(csrf_token(), (string) ($_POST["csrf"] ?? ""))) {
+        if (is_ajax_request()) {
+            json_response(["ok" => false, "error" => "Your session expired. Refresh and try again."], 419);
+        }
         http_response_code(419);
         exit("Your session expired. Please go back, refresh, and try again.");
     }
+}
+function is_ajax_request(): bool
+{
+    return strtolower((string) ($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "")) ===
+        "xmlhttprequest";
+}
+function json_response(array $payload, int $status = 200): never
+{
+    http_response_code($status);
+    header("Content-Type: application/json; charset=utf-8");
+    header("Cache-Control: no-store");
+    echo json_encode($payload, JSON_THROW_ON_ERROR);
+    exit();
 }
 function post_string(string $key, int $max = 10000): string
 {

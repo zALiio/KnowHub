@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . "/includes/bootstrap.php";
+require_once __DIR__ . "/models/QuestionRepository.php";
 define("KNOWHUB_FRONT_CONTROLLER", true);
 
 $page = (string) ($_GET["page"] ?? "home");
@@ -55,116 +56,35 @@ if (current_user()) {
 }
 $sort = (string) ($_GET["sort"] ?? "newest");
 $isModerator = is_moderator();
+$baseSelect = QuestionRepository::baseSelect($isModerator);
 $topicFilter = (string) ($_GET["topic"] ?? "");
 $answerFilter = in_array((string) ($_GET["answers"] ?? ""), ["answered", "unanswered"], true)
     ? (string) $_GET["answers"]
     : "";
-$order =
-    [
-        "newest" => "q.created_at DESC",
-        "following" => "q.created_at DESC",
-        "popular" => "vote_score DESC, q.created_at DESC",
-        "answered" => "answer_count DESC, q.created_at DESC",
-    ][$sort] ?? "q.created_at DESC";
-$questions = [];
-$total = 0;
 $paginationParams = [];
 $perPage = 8;
 $pageNum = max(1, (int) ($_GET["p"] ?? 1));
-$offset = ($pageNum - 1) * $perPage;
-$baseSelect =
-    "SELECT q.*,u.full_name,u.username,u.avatar_path,c.name category_name,c.slug category_slug,(SELECT COUNT(*) FROM answers a WHERE a.question_id=q.id AND (a.is_hidden=0 OR " . ($isModerator ? "1" : "0") . ")) answer_count,(SELECT COALESCE(SUM(v.vote_value),0) FROM question_votes v WHERE v.question_id=q.id) vote_score";
-if ($page === "home") {
-    $followingOnly = $sort === "following" && current_user();
-    $filters = [];
-    $filterParams = [];
-    if (!$isModerator) {
-        $filters[] = "q.is_hidden=0";
-    }
-    if ($followingOnly) {
-        $filters[] = "q.user_id IN (SELECT followed_id FROM follows WHERE follower_id=?)";
-        $filterParams[] = (int) current_user()["id"];
-    }
-    if ($topicFilter !== "") {
-        $filters[] = "c.slug=?";
-        $filterParams[] = $topicFilter;
-    }
-    if ($answerFilter === "answered") {
-        $filters[] = "EXISTS (SELECT 1 FROM answers a WHERE a.question_id=q.id AND (a.is_hidden=0 OR " . ($isModerator ? "1" : "0") . "))";
-    } elseif ($answerFilter === "unanswered") {
-        $filters[] = "NOT EXISTS (SELECT 1 FROM answers a WHERE a.question_id=q.id AND (a.is_hidden=0 OR " . ($isModerator ? "1" : "0") . "))";
-    }
-    $feedWhere = $filters ? " WHERE " . implode(" AND ", $filters) : "";
-    $count = $pdo->prepare(
-        "SELECT COUNT(*) FROM questions q JOIN categories c ON c.id=q.category_id" . $feedWhere,
-    );
-    $count->execute($filterParams);
-    $total = (int) $count->fetchColumn();
-    $feed = $pdo->prepare(
-        $baseSelect .
-            " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id" .
-            $feedWhere .
-            " ORDER BY " .
-            $order .
-            " LIMIT " .
-            (int) $perPage .
-            " OFFSET " .
-            (int) $offset,
-    );
-    $feed->execute($filterParams);
-    $questions = $feed->fetchAll();
-} elseif ($page === "category") {
-    $slug = (string) ($_GET["slug"] ?? "");
+$term = trim((string) ($_GET["q"] ?? ""));
+$slug = (string) ($_GET["slug"] ?? "");
+if ($page === "category") {
     $paginationParams = ["slug" => $slug, "sort" => $sort];
-    $cat = $pdo->prepare("SELECT * FROM categories WHERE slug=?");
-    $cat->execute([$slug]);
-    $activeCategory = $cat->fetch();
-    if ($activeCategory) {
-        $s = $pdo->prepare(
-            "SELECT COUNT(*) FROM questions WHERE category_id=? AND (is_hidden=0 OR " . ($isModerator ? "1" : "0") . ")",
-        );
-        $s->execute([$activeCategory["id"]]);
-        $total = (int) $s->fetchColumn();
-        $s = $pdo->prepare(
-            $baseSelect .
-                " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id WHERE c.id=? AND (q.is_hidden=0 OR " . ($isModerator ? "1" : "0") . ") ORDER BY " .
-                str_replace("q.created_at DESC", "q.created_at DESC", $order) .
-                " LIMIT " .
-                (int) $perPage .
-                " OFFSET " .
-                (int) $offset,
-        );
-        $s->execute([$activeCategory["id"]]);
-        $questions = $s->fetchAll();
-    }
 } elseif ($page === "search") {
-    $term = trim((string) ($_GET["q"] ?? ""));
     $paginationParams = ["q" => $term, "sort" => $sort];
-    if ($term !== "") {
-        $like = "%" . addcslashes($term, "%_\\") . "%";
-        $where =
-            "(q.title LIKE ? OR q.body LIKE ? OR c.name LIKE ? OR EXISTS(SELECT 1 FROM question_tags qt JOIN tags t ON t.id=qt.tag_id WHERE qt.question_id=q.id AND t.name LIKE ?))";
-        $s = $pdo->prepare(
-        "SELECT COUNT(*) FROM questions q JOIN categories c ON c.id=q.category_id WHERE (q.is_hidden=0 OR " . ($isModerator ? "1" : "0") . ") AND " .
-                $where,
-        );
-        $s->execute([$like, $like, $like, $like]);
-        $total = (int) $s->fetchColumn();
-        $s = $pdo->prepare(
-            $baseSelect .
-                " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id WHERE (q.is_hidden=0 OR " . ($isModerator ? "1" : "0") . ") AND " .
-                $where .
-                " ORDER BY " .
-                $order .
-                " LIMIT " .
-                (int) $perPage .
-                " OFFSET " .
-                (int) $offset,
-        );
-        $s->execute([$like, $like, $like, $like]);
-        $questions = $s->fetchAll();
-    }
 }
+$listing = (new QuestionRepository($pdo))->listPage($page, [
+    "moderator" => $isModerator,
+    "sort" => $sort,
+    "topic" => $topicFilter,
+    "answers" => $answerFilter,
+    "user_id" => current_user()["id"] ?? null,
+    "slug" => $slug,
+    "term" => $term,
+    "page_number" => $pageNum,
+    "per_page" => $perPage,
+]);
+$questions = $listing["questions"];
+$total = $listing["total"];
+$activeCategory = $listing["category"];
 if ($page === "moderation") {
     $title = "Moderation queue";
     require_moderator();

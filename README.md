@@ -13,6 +13,7 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 - Create, edit, and delete your own questions and answers.
 - Nine technical topics plus a Study Lounge, up to five tags per question, and tag/category/title/body search.
 - Question and answer upvotes/downvotes with change and remove behavior.
+- Ajax voting updates the score and selected vote without reloading the page; regular form submission remains available when JavaScript is disabled.
 - Reputation calculated from the current votes: +10 per upvote and −2 per downvote. Scores are derived from vote rows, so changing or removing a vote and deleting content cannot leave a stale stored balance.
 - Accepted answers and saved questions.
 - Student follows and a Following feed for questions from people you follow.
@@ -111,10 +112,19 @@ KnowHub/
 ├── config/                    Database configuration and PDO connection
 ├── database/                  Schema, sample data, and data-preserving upgrade
 ├── includes/                  Bootstrap, helpers, shared layout, question card
+├── models/                    Question data access through repositories
 ├── pages/                     Page templates, including notifications and moderation
 ├── index.php                  Routes and page data
 └── README.md
 ```
+
+## Architecture and design patterns
+
+KnowHub uses a small MVC-style structure without a framework. `index.php` is the front controller: it selects an allowed route, prepares page data, and renders a template from `pages/`. POST actions are dispatched in `actions/handle.php`. `models/QuestionRepository.php` contains the feed, topic, and search queries so those views do not build SQL themselves. Some legacy page and action queries still live in the front controller and action handler; the project is MVC-style rather than a fully separated MVC application.
+
+`config/database.php` defines a `Database` Singleton. Its private constructor opens one PDO connection, and `getInstance()` returns the same object for the current PHP request. The `db()` helper is the shared access point used by application functions. The connection can be demonstrated by comparing repeated calls to `Database::getInstance()` and `db()`.
+
+Voting forms keep their normal POST behavior as a fallback. For signed-in users, `assets/js/app.js` intercepts the submit, sends the same CSRF-protected form to the front controller with `fetch()`, and receives a JSON response from the vote action. The script updates the score and selected upvote/downvote state in place. In browser developer tools, the Network panel should show an `XMLHttpRequest` POST returning JSON without a document navigation.
 
 ## Suggested team split
 
@@ -122,6 +132,6 @@ For five students, assign: (1) UI and responsive CSS; (2) authentication and pro
 
 ## Verification and current limits
 
-GitHub Actions runs `php -l` against every PHP file on pushes and pull requests. Locally, PHP 8.5.13 and MariaDB 10.11.19 were used to import the fresh schema and seed data, run the data-preserving upgrade migrations, and exercise registration, sign-in, posts, answers, follows, votes, bookmarks, search/filter pagination, notifications, reports, moderator permissions, hide/restore behavior, and owner edit/delete flows. Rendered HTTP pages and server logs were checked for PHP errors. A browser screenshot check was unavailable in the local automation session; review the desktop and mobile layouts in a normal browser before presenting.
+GitHub Actions runs `php -l` against every PHP file on pushes and pull requests. For a local walkthrough, use a disposable database: `database/schema.sql` intentionally drops and recreates the tables in the database named `knowhub`. Locally, PHP 8.5.13 and MariaDB 10.11.19 were used to import the fresh schema and seed data, run the data-preserving upgrade migrations, and exercise registration, sign-in, posts, answers, follows, Ajax and regular votes, bookmarks, search/filter pagination, notifications, reports, moderator permissions, hide/restore behavior, owner edit/delete flows, and profile-photo upload. Rendered HTTP pages and server logs were checked for PHP errors. Review desktop and mobile layouts in a normal browser before presenting.
 
 Current MVP limits: the interface is English-first; there are no email notifications, follow preferences, or social sign-in. Moderation is a small volunteer queue rather than automated content detection. The Following feed shows questions from followed students. Font loading can use Google Fonts when online, with local system font fallbacks available.

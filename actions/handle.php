@@ -228,12 +228,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $kind = (string) ($_POST["kind"] ?? "question");
                 $id = (int) ($_POST["id"] ?? 0);
                 $value = (int) ($_POST["value"] ?? 0);
+                $rejectVote = static function (string $message, int $status = 422) use ($id): never {
+                    if (is_ajax_request()) {
+                        json_response(["ok" => false, "error" => $message], $status);
+                    }
+                    flash("error", $message);
+                    redirect("question", ["id" => $id]);
+                };
                 if (
                     !in_array($kind, ["question", "answer"], true) ||
                     !in_array($value, [-1, 1], true)
                 ) {
-                    flash("error", "That vote is not valid.");
-                    redirect("home");
+                    $rejectVote("That vote is not valid.");
                 }
                 $table = $kind === "answer" ? "answers" : "questions";
                 $voteTable =
@@ -245,19 +251,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $owner->execute([$id]);
                 $target = $owner->fetch();
                 if (!$target) {
-                    flash("error", "That post is no longer available.");
-                    redirect("home");
+                    $rejectVote("That post is no longer available.", 404);
                 }
                 if ((int) $target["is_hidden"] === 1 || (int) $target["question_hidden"] === 1) {
-                    flash("error", "Hidden content cannot receive votes.");
-                    redirect("question", ["id" => (int) $target["question_id"]]);
+                    $rejectVote("Hidden content cannot receive votes.", 409);
                 }
                 $author = (int) $target["user_id"];
                 if ((int) $author === (int) current_user()["id"]) {
-                    flash("error", "You cannot vote on your own post.");
-                    redirect("question", [
-                        "id" => (int) ($_POST["question_id"] ?? $id),
-                    ]);
+                    $rejectVote("You cannot vote on your own post.", 403);
                 }
                 $pdo->beginTransaction();
                 $previous = $pdo->prepare(
@@ -285,6 +286,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     ]);
                 }
                 $pdo->commit();
+                if (is_ajax_request()) {
+                    json_response([
+                        "ok" => true,
+                        "score" => vote_score($kind, $id),
+                        "my_vote" => user_vote($kind, $id, (int) current_user()["id"]),
+                    ]);
+                }
                 redirect("question", [
                     "id" => (int) ($_POST["question_id"] ?? $id),
                 ]);
@@ -566,6 +574,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             redirect("register");
         }
         error_log("KnowHub database error: " . $ex->getMessage());
+        if ($action === "vote" && is_ajax_request()) {
+            json_response(["ok" => false, "error" => "The vote could not be saved. Please try again."], 500);
+        }
         flash(
             "error",
             "We could not save that just now. Please check your input and try again.",

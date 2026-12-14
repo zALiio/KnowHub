@@ -65,15 +65,15 @@
     as $tag
 ): ?><span class="tag">#<?= e(
     $tag["name"],
-) ?></span><?php endforeach; ?></div><?php endif; ?><div class="detail-actions"><div class="vote-inline"><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="vote"><input type="hidden" name="kind" value="question"><input type="hidden" name="id" value="<?= (int) $question[
+) ?></span><?php endforeach; ?></div><?php endif; ?><div class="detail-actions"><div class="vote-inline"><form method="post" <?= current_user() ? "data-ajax-vote" : "" ?>><?= csrf_field() ?><input type="hidden" name="action" value="vote"><input type="hidden" name="kind" value="question"><input type="hidden" name="id" value="<?= (int) $question[
     "id"
 ] ?>"><input type="hidden" name="question_id" value="<?= (int) $question[
     "id"
 ] ?>"><button class="vote-button <?= (int) $question["my_vote"] === 1
     ? "voted"
-    : "" ?>" name="value" value="1" aria-label="Upvote question">↑</button></form><b><?= (int) $question[
+    : "" ?>" name="value" value="1" aria-label="Upvote question">↑</button></form><b data-vote-score aria-live="polite"><?= (int) $question[
     "vote_score"
-] ?> votes</b><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="vote"><input type="hidden" name="kind" value="question"><input type="hidden" name="id" value="<?= (int) $question[
+] ?> votes</b><form method="post" <?= current_user() ? "data-ajax-vote" : "" ?>><?= csrf_field() ?><input type="hidden" name="action" value="vote"><input type="hidden" name="kind" value="question"><input type="hidden" name="id" value="<?= (int) $question[
     "id"
 ] ?>"><input type="hidden" name="question_id" value="<?= (int) $question[
     "id"
@@ -135,15 +135,15 @@ if (
     $answer["body"],
 ) ?></textarea><button class="button button-primary">Save answer</button></form><?php else: ?><div class="answer-body"><?= nl2br(
     e($answer["body"]),
-) ?></div><?php endif; ?><div class="answer-footer"><div class="vote-inline compact"><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="vote"><input type="hidden" name="kind" value="answer"><input type="hidden" name="id" value="<?= (int) $answer[
+) ?></div><?php endif; ?><div class="answer-footer"><div class="vote-inline compact"><form method="post" <?= current_user() ? "data-ajax-vote" : "" ?>><?= csrf_field() ?><input type="hidden" name="action" value="vote"><input type="hidden" name="kind" value="answer"><input type="hidden" name="id" value="<?= (int) $answer[
     "id"
 ] ?>"><input type="hidden" name="question_id" value="<?= (int) $question[
     "id"
 ] ?>"><button class="vote-button <?= (int) $answer["my_vote"] === 1
     ? "voted"
-    : "" ?>" name="value" value="1" aria-label="Upvote answer">↑</button></form><b><?= (int) $answer[
+    : "" ?>" name="value" value="1" aria-label="Upvote answer">↑</button></form><b data-vote-score aria-live="polite"><?= (int) $answer[
     "vote_score"
-] ?></b><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="vote"><input type="hidden" name="kind" value="answer"><input type="hidden" name="id" value="<?= (int) $answer[
+] ?></b><form method="post" <?= current_user() ? "data-ajax-vote" : "" ?>><?= csrf_field() ?><input type="hidden" name="action" value="vote"><input type="hidden" name="kind" value="answer"><input type="hidden" name="id" value="<?= (int) $answer[
     "id"
 ] ?>"><input type="hidden" name="question_id" value="<?= (int) $question[
     "id"

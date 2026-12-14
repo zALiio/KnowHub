@@ -67,6 +67,56 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!window.confirm(form.dataset.confirm)) event.preventDefault();
     }),
   );
+  document.querySelectorAll("[data-ajax-vote]").forEach((form) =>
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitter = event.submitter;
+      if (!submitter || submitter.disabled) return;
+
+      const controls = form.closest(".vote-rail, .vote-inline");
+      const scope = form.closest(".question-card, .answer-card, .detail-main");
+      const feedback = document.createElement("span");
+      feedback.className = "vote-feedback";
+      feedback.setAttribute("role", "status");
+      controls?.querySelector(".vote-feedback")?.remove();
+      controls?.append(feedback);
+      const formData = new FormData(form);
+      if (submitter.name) formData.set(submitter.name, submitter.value);
+      submitter.disabled = true;
+      controls?.setAttribute("aria-busy", "true");
+
+      try {
+        const response = await fetch(form.action || window.location.href, {
+          method: "POST",
+          body: formData,
+          headers: {
+            Accept: "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          credentials: "same-origin",
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || "Your vote could not be saved.");
+        }
+
+        const score = scope?.querySelector("[data-vote-score]");
+        if (score) score.textContent = String(result.score);
+        controls?.querySelectorAll('button[name="value"]').forEach((button) => {
+          button.classList.toggle("voted", Number(button.value) === result.my_vote);
+        });
+        feedback.textContent = "Vote saved.";
+        window.setTimeout(() => feedback.remove(), 1800);
+      } catch (error) {
+        feedback.textContent = error instanceof Error
+          ? error.message
+          : "Your vote could not be saved. Check your connection and try again.";
+      } finally {
+        submitter.disabled = false;
+        controls?.removeAttribute("aria-busy");
+      }
+    }),
+  );
   document.querySelectorAll("[data-count]").forEach((counter) => {
     const field = document.getElementById(counter.dataset.count);
     if (!field) return;

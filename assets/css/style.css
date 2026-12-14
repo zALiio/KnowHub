@@ -729,6 +729,17 @@ h3 {
   background: #eaf3ff;
   color: var(--blue);
 }
+.vote-button:disabled {
+  cursor: wait;
+  opacity: .58;
+}
+.vote-feedback {
+  color: var(--muted, #68727d);
+  font-size: .72rem;
+  line-height: 1.35;
+  text-align: center;
+  max-width: 10rem;
+}
 .vote-button.down {
   font-size: 17px;
 }
