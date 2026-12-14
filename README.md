@@ -19,6 +19,7 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 - Student follows and a Following feed for questions from people you follow.
 - In-app notifications for new followers, answers, and question or answer votes.
 - Profile photo uploads, question sharing, relative post times, and a responsive footer.
+- Illustrated local avatars for seeded demo profiles; students can replace these with their own profile photos.
 - A Study Lounge for casual campus discussion, with reporting for off-topic or unsafe posts.
 - A moderator report queue with hide, dismiss, and restore actions; public feeds omit hidden content.
 - Search and topic result pagination, plus responsive report and moderation controls.
@@ -38,8 +39,9 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 3. Open `http://localhost/phpmyadmin/`.
 4. Select **Import**, choose `KnowHub/database/schema.sql`, and run it. This creates the `knowhub` database and its tables.
 5. Import `KnowHub/database/seed.sql` the same way to add topics, sample accounts, questions, answers, votes, and tags.
-6. Open `KnowHub/config/config.php`. The defaults are `127.0.0.1`, database `knowhub`, user `root`, and a blank password. Change them if your MySQL setup differs.
-7. Visit `http://localhost/KnowHub/`.
+6. Import `KnowHub/database/demo-content.sql` to populate all topics and add sample follows, notifications, bookmarks, tags, and illustrated avatars. This content script can be re-run safely.
+7. Open `KnowHub/config/config.php`. The defaults are `127.0.0.1`, database `knowhub`, user `root`, and a blank password. Change them if your MySQL setup differs.
+8. Visit `http://localhost/KnowHub/`.
 
 `schema.sql` drops and recreates KnowHub's tables. Import it only when setting up a fresh project database or when you intentionally want to reset project data. Do not import it over real data.
 
@@ -51,16 +53,21 @@ To grant moderation access, run `UPDATE users SET role='moderator' WHERE usernam
 
 Uploaded profile photos are limited to 2 MB and accepted as JPG, PNG, or WebP. Apache/PHP must allow file uploads and write access to `assets/uploads/avatars/`.
 
+### Populate an existing demo database
+
+Import `database/demo-content.sql` after the base seed to add questions and answers to every topic, plus demo follows, inbox notifications, bookmarks, votes, tags, and local illustrated avatars. This script uses the existing sample users and skips duplicate questions, answers, follows, and saved items when run again. It only fills demo avatars for accounts that do not already have an uploaded photo.
+
 ### Demo accounts
 
-All four seeded accounts use the password `password`:
+All seeded walkthrough accounts use the password `password`:
 
 - `mariam.h` — `mariam@example.test`
 - `omar.codes` — `omar@example.test`
 - `nour.data` — `nour@example.test`
 - `youssef.dev` — `youssef@example.test`
+- `moderator.demo` — `moderator@example.test` (moderator role)
 
-These accounts and the password are for a local class walkthrough only. The password is intentionally common in the seed data; do not reuse it or expose the demo database publicly. New registrations use PHP's `password_hash()`.
+These accounts and the password are for a local class walkthrough only. The password is intentionally common in the seed data, and `moderator.demo` has elevated permissions; do not reuse it or expose the demo database publicly. New registrations use PHP's `password_hash()`.
 
 ### Local configuration
 
@@ -125,6 +132,10 @@ KnowHub uses a small MVC-style structure without a framework. `index.php` is the
 `config/database.php` defines a `Database` Singleton. Its private constructor opens one PDO connection, and `getInstance()` returns the same object for the current PHP request. The `db()` helper is the shared access point used by application functions. The connection can be demonstrated by comparing repeated calls to `Database::getInstance()` and `db()`.
 
 Voting forms keep their normal POST behavior as a fallback. For signed-in users, `assets/js/app.js` intercepts the submit, sends the same CSRF-protected form to the front controller with `fetch()`, and receives a JSON response from the vote action. The script updates the score and selected upvote/downvote state in place. In browser developer tools, the Network panel should show an `XMLHttpRequest` POST returning JSON without a document navigation.
+
+## How KnowHub differs from a general social forum
+
+KnowHub is organized around student learning: questions have a defined subject and tags, answers can be accepted, unanswered questions can be filtered, and votes contribute to an explanation-focused reputation score. The Study Lounge provides a small space for study planning and campus conversation. Reports and the moderator queue help keep posts useful and appropriate. The current project does not provide community creation, direct messages, private groups, or a broad entertainment feed; it is a focused Q&A product rather than a general-purpose social network.
 
 ## Suggested team split
 

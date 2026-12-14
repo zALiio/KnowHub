@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Illustrated demo avatar">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#dcecff"/><stop offset="1" stop-color="#b7d2f5"/></linearGradient></defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg)"/>
+  <circle cx="95" cy="25" r="12" fill="#fff" opacity=".45"/>
+  <path d="M18 120c3-23 19-36 42-36s39 13 42 36" fill="#456d9e"/>
+  <path d="M37 49c0-20 10-31 24-31 17 0 25 13 23 33l-5 20H42z" fill="#493b43"/>
+  <ellipse cx="60" cy="54" rx="20" ry="25" fill="#d9a985"/>
+  <path d="M40 48c2-19 10-29 24-29 12 0 20 8 21 24-8-2-15-8-19-14-7 9-15 15-26 19" fill="#493b43"/>
+  <path d="M52 59h2m14 0h2" stroke="#493b43" stroke-width="3" stroke-linecap="round"/>
+  <path d="M55 69c3 3 7 3 10 0" fill="none" stroke="#9d5f5b" stroke-width="2" stroke-linecap="round"/>
+</svg>

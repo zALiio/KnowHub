@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Illustrated KnowHub moderator avatar">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e4ecf6"/><stop offset="1" stop-color="#bdccdf"/></linearGradient></defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg)"/>
+  <path d="M60 10 99 25v28c0 27-16 46-39 58C37 99 21 80 21 53V25z" fill="#17324f"/>
+  <path d="M60 20 89 31v22c0 19-10 34-29 45-19-11-29-26-29-45V31z" fill="#d7e7f6"/>
+  <circle cx="60" cy="48" r="13" fill="#8ca8c4"/>
+  <path d="M39 82c3-13 10-20 21-20s18 7 21 20" fill="#8ca8c4"/>
+  <path d="m53 48 5 5 10-12" fill="none" stroke="#17324f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
