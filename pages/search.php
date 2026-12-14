@@ -14,4 +14,4 @@
       ?><div class="empty-state"><span class="empty-icon">⌕</span><h3>No matches yet</h3><p>Try another phrase or browse a topic to explore related questions.</p><a class="button button-outline" href="<?= e(
     url("categories"),
 ) ?>">Browse topics</a></div><?php
- endif; ?></div><?php endif; ?>
+ endif; ?><?php include __DIR__ . "/../includes/pagination.php"; ?></div><?php endif; ?>

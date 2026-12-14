@@ -11,13 +11,16 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 - Public question feed, topic pages, search, and student profiles.
 - Registration, sign-in, sign-out, profile editing, and session-based authentication.
 - Create, edit, and delete your own questions and answers.
-- Nine database-backed topics, up to five tags per question, and tag/category/title/body search.
+- Nine technical topics plus a Study Lounge, up to five tags per question, and tag/category/title/body search.
 - Question and answer upvotes/downvotes with change and remove behavior.
 - Reputation calculated from the current votes: +10 per upvote and −2 per downvote. Scores are derived from vote rows, so changing or removing a vote and deleting content cannot leave a stale stored balance.
 - Accepted answers and saved questions.
 - Student follows and a Following feed for questions from people you follow.
 - In-app notifications for new followers, answers, and question or answer votes.
 - Profile photo uploads, question sharing, relative post times, and a responsive footer.
+- A Study Lounge for casual campus discussion, with reporting for off-topic or unsafe posts.
+- A moderator report queue with hide, dismiss, and restore actions; public feeds omit hidden content.
+- Search and topic result pagination, plus responsive report and moderation controls.
 - Responsive layout, keyboard-visible focus, form feedback, password visibility controls for both password fields, and confirmation before deleting.
 
 ## Requirements
@@ -41,7 +44,9 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 
 ### Upgrade an existing database
 
-If you already have KnowHub data, do not re-import `schema.sql`: it drops and recreates the tables. Instead, import `database/migrate-social-features.sql` once. It adds the avatar column and creates the follows and notifications tables while keeping existing users, questions, and answers.
+If you already have KnowHub data, do not re-import `schema.sql`: it drops and recreates the tables. If social features are not installed yet, import `database/migrate-social-features.sql` once. Then import `database/migrate-community-safety.sql` once to add moderator roles, reporting, hidden-content support, and the Study Lounge category. Both migrations preserve existing content. If the social migration was already applied, run only the community-safety migration.
+
+To grant moderation access, run `UPDATE users SET role='moderator' WHERE username='your_username';` in phpMyAdmin or the MySQL client. Ask the moderator to sign out and back in to refresh their session. Keep moderator access limited to trusted community maintainers.
 
 Uploaded profile photos are limited to 2 MB and accepted as JPG, PNG, or WebP. Apache/PHP must allow file uploads and write access to `assets/uploads/avatars/`.
 
@@ -73,10 +78,11 @@ All page requests use the small front controller at `index.php`:
 - `?page=profile&username=…` and `?page=edit-profile` — student profiles.
 - `?page=bookmarks` — signed-in user's saved questions.
 - `?page=notifications` — the signed-in user's activity inbox.
+- `?page=moderation` — the moderator-only report review queue.
 
 ## Database design
 
-`database/schema.sql` defines the InnoDB tables. `users` own questions and answers; each question belongs to a category. `question_tags` links questions and tags. Separate `question_votes` and `answer_votes` tables enforce one vote per user per target with composite primary keys and foreign keys. `bookmarks` and `follows` use the same relationship pattern. `notifications` stores in-app follow, answer, accepted-answer, and vote activity. Cascading foreign keys remove dependent votes, tags, bookmarks, follows, and notifications with their parent records. The accepted answer uses a nullable foreign key.
+`database/schema.sql` defines the InnoDB tables. `users` own questions and answers; each question belongs to a category. `question_tags` links questions and tags. Separate `question_votes` and `answer_votes` tables enforce one vote per user per target with composite primary keys and foreign keys. `bookmarks` and `follows` use the same relationship pattern. `notifications` stores in-app follow, answer, accepted-answer, and vote activity. Reports record a reporter, a single question or answer, a reason, and the moderator's decision. Moderators can hide content from public feeds and restore it later. Cascading foreign keys remove dependent votes, tags, bookmarks, follows, reports, and notifications with their parent records. The accepted answer uses a nullable foreign key.
 
 Reputation is calculated from live votes, not copied into a user balance or a ledger. This keeps vote changes/removals and content deletion consistent without a second set of bookkeeping writes. The query applies +10 for an upvote and −2 for a downvote.
 
@@ -105,7 +111,7 @@ KnowHub/
 ├── config/                    Database configuration and PDO connection
 ├── database/                  Schema, sample data, and data-preserving upgrade
 ├── includes/                  Bootstrap, helpers, shared layout, question card
-├── pages/                     Page templates, including notifications
+├── pages/                     Page templates, including notifications and moderation
 ├── index.php                  Routes and page data
 └── README.md
 ```
@@ -116,6 +122,6 @@ For five students, assign: (1) UI and responsive CSS; (2) authentication and pro
 
 ## Verification and current limits
 
-GitHub Actions runs `php -l` against every PHP file on pushes and pull requests. This checks PHP syntax; it does not exercise database queries or application flows. PHP, MySQL, and XAMPP were not available in the development workspace, so the application has not yet been verified against a live PHP/MySQL server here. Before presenting, import the schema and seed data locally and walk through registration, question/answer ownership, voting changes/removals, accepted answers, bookmarks, search, and mobile layout.
+GitHub Actions runs `php -l` against every PHP file on pushes and pull requests. Locally, PHP 8.5.13 and MariaDB 10.11.19 were used to import the fresh schema and seed data, run the data-preserving upgrade migrations, and exercise registration, sign-in, posts, answers, follows, votes, bookmarks, search/filter pagination, notifications, reports, moderator permissions, hide/restore behavior, and owner edit/delete flows. Rendered HTTP pages and server logs were checked for PHP errors. A browser screenshot check was unavailable in the local automation session; review the desktop and mobile layouts in a normal browser before presenting.
 
-Current MVP limits: the interface is English-first; there are no email notifications, follow preferences, admin moderation, or social sign-in. The Following feed shows questions from followed students. The feed paginates; topic and search results currently show their matching records without separate pagination controls. Font loading can use Google Fonts when online, with local system font fallbacks available.
+Current MVP limits: the interface is English-first; there are no email notifications, follow preferences, or social sign-in. Moderation is a small volunteer queue rather than automated content detection. The Following feed shows questions from followed students. Font loading can use Google Fonts when online, with local system font fallbacks available.

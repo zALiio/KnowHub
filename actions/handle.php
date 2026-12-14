@@ -47,13 +47,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     "id" => (int) $pdo->lastInsertId(),
                     "full_name" => $name,
                     "username" => $username,
+                    "role" => "member",
                 ];
                 flash("success", "Welcome to KnowHub! Your account is ready.");
                 redirect("home");
             case "login":
                 $identity = mb_strtolower(post_string("identity", 190));
                 $stmt = $pdo->prepare(
-                    "SELECT id,full_name,username,avatar_path,password_hash FROM users WHERE email=? OR username=? LIMIT 1",
+                    "SELECT id,full_name,username,avatar_path,role,password_hash FROM users WHERE email=? OR username=? LIMIT 1",
                 );
                 $stmt->execute([$identity, $identity]);
                 $user = $stmt->fetch();
@@ -76,6 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     "full_name" => $user["full_name"],
                     "username" => $user["username"],
                     "avatar_path" => $user["avatar_path"],
+                    "role" => $user["role"],
                 ];
                 flash("success", "You are signed in.");
                 safe_return((string) ($_POST["return"] ?? ""));
@@ -238,13 +240,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $kind === "answer" ? "answer_votes" : "question_votes";
                 $idCol = $kind === "answer" ? "answer_id" : "question_id";
                 $owner = $pdo->prepare($kind === "answer"
-                    ? "SELECT user_id,question_id FROM answers WHERE id=?"
-                    : "SELECT user_id,id question_id FROM questions WHERE id=?");
+                    ? "SELECT a.user_id,a.question_id,a.is_hidden,q.is_hidden question_hidden FROM answers a JOIN questions q ON q.id=a.question_id WHERE a.id=?"
+                    : "SELECT user_id,id question_id,is_hidden,0 question_hidden FROM questions WHERE id=?");
                 $owner->execute([$id]);
                 $target = $owner->fetch();
                 if (!$target) {
                     flash("error", "That post is no longer available.");
                     redirect("home");
+                }
+                if ((int) $target["is_hidden"] === 1 || (int) $target["question_hidden"] === 1) {
+                    flash("error", "Hidden content cannot receive votes.");
+                    redirect("question", ["id" => (int) $target["question_id"]]);
                 }
                 $author = (int) $target["user_id"];
                 if ((int) $author === (int) current_user()["id"]) {
@@ -419,6 +425,73 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     ]);
                 }
                 redirect("notifications");
+            case "report_submit":
+                require_login();
+                $kind = (string) ($_POST["kind"] ?? "");
+                $targetId = (int) ($_POST["id"] ?? 0);
+                $reason = (string) ($_POST["reason"] ?? "");
+                $details = post_string("details", 500);
+                $allowedReasons = ["spam", "harassment", "wrong_topic", "unsafe", "other"];
+                if (!in_array($kind, ["question", "answer"], true) || !$targetId || !in_array($reason, $allowedReasons, true)) {
+                    flash("error", "Choose a valid post and report reason.");
+                    redirect("home");
+                }
+                $targetQuery = $pdo->prepare($kind === "question"
+                    ? "SELECT user_id,id question_id,is_hidden,0 question_hidden FROM questions WHERE id=?"
+                    : "SELECT a.user_id,a.question_id,a.is_hidden,q.is_hidden question_hidden FROM answers a JOIN questions q ON q.id=a.question_id WHERE a.id=?");
+                $targetQuery->execute([$targetId]);
+                $target = $targetQuery->fetch();
+                if (!$target || (int) $target["is_hidden"] === 1 || (int) $target["question_hidden"] === 1 || (int) $target["user_id"] === (int) current_user()["id"]) {
+                    flash("error", "This content cannot be reported from your account.");
+                    redirect($kind === "answer" && $target ? "question" : "home", $kind === "answer" && $target ? ["id" => (int) $target["question_id"]] : []);
+                }
+                $questionId = $kind === "question" ? $targetId : null;
+                $answerId = $kind === "answer" ? $targetId : null;
+                $duplicate = $pdo->prepare($kind === "question"
+                    ? "SELECT id FROM reports WHERE reporter_id=? AND question_id=? AND status='open'"
+                    : "SELECT id FROM reports WHERE reporter_id=? AND answer_id=? AND status='open'");
+                $duplicate->execute([current_user()["id"], $targetId]);
+                if ($duplicate->fetchColumn()) {
+                    flash("info", "Your report is already in the moderation queue.");
+                } else {
+                    $pdo->prepare("INSERT INTO reports(reporter_id,question_id,answer_id,reason,details) VALUES(?,?,?,?,?)")
+                        ->execute([current_user()["id"], $questionId, $answerId, $reason, $details]);
+                    flash("success", "Thanks. Your report was sent to the moderation team.");
+                }
+                redirect("question", ["id" => (int) $target["question_id"]]);
+            case "moderation_review":
+                require_moderator();
+                $reportId = (int) ($_POST["report_id"] ?? 0);
+                $decision = (string) ($_POST["decision"] ?? "");
+                if (!in_array($decision, ["dismiss", "hide", "restore"], true)) {
+                    flash("error", "Choose a valid moderation action.");
+                    redirect("moderation");
+                }
+                $pdo->beginTransaction();
+                $reportQuery = $pdo->prepare("SELECT id,question_id,answer_id,status FROM reports WHERE id=? FOR UPDATE");
+                $reportQuery->execute([$reportId]);
+                $report = $reportQuery->fetch();
+                if (!$report) {
+                    $pdo->rollBack();
+                    flash("error", "That report is no longer available.");
+                    redirect("moderation");
+                }
+                $targetTable = $report["question_id"] !== null ? "questions" : "answers";
+                $targetContentId = (int) ($report["question_id"] ?? $report["answer_id"]);
+                if ($decision === "hide") {
+                    $pdo->prepare("UPDATE {$targetTable} SET is_hidden=1 WHERE id=?")->execute([$targetContentId]);
+                    $newStatus = "actioned";
+                } elseif ($decision === "restore") {
+                    $pdo->prepare("UPDATE {$targetTable} SET is_hidden=0 WHERE id=?")->execute([$targetContentId]);
+                    $newStatus = "restored";
+                } else {
+                    $newStatus = "dismissed";
+                }
+                $pdo->prepare("UPDATE reports SET status=?,reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=?")
+                    ->execute([$newStatus, current_user()["id"], $reportId]);
+                $pdo->commit();
+                flash("success", "Report reviewed.");
+                redirect("moderation");
             case "profile_update":
                 require_login();
                 $name = post_string("full_name", 100);

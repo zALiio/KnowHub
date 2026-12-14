@@ -47,7 +47,7 @@ $me = current_user();
     url("profile", ["username" => $me["username"]]),
 ) ?>">My profile</a><a href="<?= e(
     url("bookmarks"),
-) ?>">Saved questions</a><a href="<?= e(url("notifications")) ?>">Notifications</a><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="logout"><button>Sign out</button></form></div></div>
+) ?>">Saved questions</a><a href="<?= e(url("notifications")) ?>">Notifications</a><?php if (($me["role"] ?? "member") === "moderator"): ?><a href="<?= e(url("moderation")) ?>">Moderation queue</a><?php endif; ?><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="logout"><button>Sign out</button></form></div></div>
   <?php else: ?><a class="login-link" href="<?= e(
     url("login"),
 ) ?>">Sign in</a><a class="button button-quiet" href="<?= e(

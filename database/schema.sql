@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS knowhub CHARACTER SET utf8mb4 COLLATE utf8mb4_unic
 USE knowhub;
 
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS notifications, follows, bookmarks, answer_votes, question_votes, question_tags, tags, answers, questions, categories, users;
+DROP TABLE IF EXISTS reports, notifications, follows, bookmarks, answer_votes, question_votes, question_tags, tags, answers, questions, categories, users;
 SET FOREIGN_KEY_CHECKS=1;
 
 CREATE TABLE users (
@@ -13,8 +13,10 @@ CREATE TABLE users (
   password_hash VARCHAR(255) NOT NULL,
   bio VARCHAR(500) NOT NULL DEFAULT '',
   avatar_path VARCHAR(255) NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'member',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_user_role CHECK (role IN ('member','moderator')),
   INDEX idx_users_name (full_name)
 ) ENGINE=InnoDB;
 
@@ -44,6 +46,7 @@ CREATE TABLE questions (
   title VARCHAR(180) NOT NULL,
   body TEXT NOT NULL,
   accepted_answer_id BIGINT UNSIGNED NULL,
+  is_hidden TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_questions_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -58,12 +61,34 @@ CREATE TABLE answers (
   question_id BIGINT UNSIGNED NOT NULL,
   user_id BIGINT UNSIGNED NOT NULL,
   body TEXT NOT NULL,
+  is_hidden TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_answers_question FOREIGN KEY(question_id) REFERENCES questions(id) ON DELETE CASCADE,
   CONSTRAINT fk_answers_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_answers_question (question_id, created_at),
   INDEX idx_answers_user (user_id, created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE reports (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reporter_id BIGINT UNSIGNED NOT NULL,
+  question_id BIGINT UNSIGNED NULL,
+  answer_id BIGINT UNSIGNED NULL,
+  reason VARCHAR(30) NOT NULL,
+  details VARCHAR(500) NOT NULL DEFAULT '',
+  status VARCHAR(20) NOT NULL DEFAULT 'open',
+  reviewed_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  reviewed_at TIMESTAMP NULL,
+  CONSTRAINT chk_report_target CHECK ((question_id IS NOT NULL) <> (answer_id IS NOT NULL)),
+  CONSTRAINT chk_report_reason CHECK (reason IN ('spam','harassment','wrong_topic','unsafe','other')),
+  CONSTRAINT chk_report_status CHECK (status IN ('open','dismissed','actioned','restored')),
+  CONSTRAINT fk_reports_reporter FOREIGN KEY(reporter_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_reports_question FOREIGN KEY(question_id) REFERENCES questions(id) ON DELETE CASCADE,
+  CONSTRAINT fk_reports_answer FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE CASCADE,
+  CONSTRAINT fk_reports_reviewer FOREIGN KEY(reviewed_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_reports_queue (status, created_at)
 ) ENGINE=InnoDB;
 
 ALTER TABLE questions ADD CONSTRAINT fk_questions_accepted_answer FOREIGN KEY(accepted_answer_id) REFERENCES answers(id) ON DELETE SET NULL;

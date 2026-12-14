@@ -21,6 +21,8 @@
 ) ?></a><span class="meta-dot">·</span><span><?= e(
     time_ago($q["created_at"]),
 ) ?></span><?php if (
+    $isModerator && (int) ($q["is_hidden"] ?? 0) === 1
+): ?><span class="report-status status-actioned">Hidden</span><?php endif; if (
     (int) $q["answer_count"] > 0
 ): ?><span class="answered-label">✓ Answered</span><?php endif; ?></div><h3><a href="<?= e(
     url("question", ["id" => $q["id"]]),

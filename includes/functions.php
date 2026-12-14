@@ -28,6 +28,23 @@ function require_login(): void
         redirect("login", ["return" => $_SERVER["REQUEST_URI"] ?? url()]);
     }
 }
+function require_moderator(): void
+{
+    require_login();
+    if (!is_moderator()) {
+        http_response_code(403);
+        exit("Moderator access is required.");
+    }
+}
+function is_moderator(): bool
+{
+    if (!current_user()) {
+        return false;
+    }
+    $role = db()->prepare("SELECT role FROM users WHERE id=?");
+    $role->execute([current_user()["id"]]);
+    return $role->fetchColumn() === "moderator";
+}
 function flash(string $type, string $message): void
 {
     $_SESSION["flash"] = compact("type", "message");

@@ -9,6 +9,8 @@ INSERT INTO categories(name,slug,description) VALUES
 ('Computer Networks','computer-networks','Protocols, routing, network security, and troubleshooting.'),
 ('Cybersecurity','cybersecurity','Secure coding, threat models, and defensive practice.'),
 ('Algorithms and Data Structures','algorithms-data-structures','Problem solving, complexity, and core CS concepts.');
+INSERT INTO categories(name,slug,description) VALUES
+('Study Lounge','study-lounge','Casual campus conversations, study habits, project showcases, and posts that do not fit a technical topic.');
 
 -- Demo password for all sample users: password (change after your walkthrough).
 INSERT INTO users(full_name,username,email,password_hash,bio) VALUES

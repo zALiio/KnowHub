@@ -8,7 +8,7 @@
     $activeCategory["name"],
 ) ?></h1><p><?= e(
     $activeCategory["description"],
-) ?></p></section><div class="feed-column category-feed"><div class="section-heading"><h2>Questions in this topic</h2><a class="button button-outline" href="<?= e(
+) ?></p><?php if ($activeCategory["slug"] === "study-lounge"): ?><div class="community-guidelines"><b>Study Lounge guidelines</b><span>Keep it welcoming, useful to fellow students, and safe to share. Use a technical topic for questions that need a focused answer.</span></div><?php endif; ?></section><div class="feed-column category-feed"><div class="section-heading"><h2>Questions in this topic</h2><a class="button button-outline" href="<?= e(
     url("ask"),
 ) ?>">＋ Ask a question</a></div><?php if ($questions):
     foreach ($questions as $q) {
@@ -20,4 +20,4 @@ else:
 ) ?>.</p><a class="button button-primary" href="<?= e(
     url("ask"),
 ) ?>">Ask the first question</a></div><?php
-endif; ?></div><?php endif; ?>
+endif; ?><?php include __DIR__ . "/../includes/pagination.php"; ?></div><?php endif; ?>

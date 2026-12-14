@@ -31,7 +31,7 @@
 ) ?>"><div class="form-actions"><a class="text-link" href="<?= e(
     url("question", ["id" => $question["id"]]),
 ) ?>">Cancel</a><button class="button button-primary">Save changes</button></div></form></section><?php else: ?>
-<article class="question-detail"><div class="detail-meta"><a class="category-pill" href="<?= e(
+<article class="question-detail"><?php if ($isModerator && (int) $question["is_hidden"] === 1): ?><p class="moderation-notice">This question is hidden from public feeds.</p><?php endif; ?><div class="detail-meta"><a class="category-pill" href="<?= e(
     url("category", ["slug" => $question["category_slug"]]),
 ) ?>"><?= e($question["category_name"]) ?></a><span><?= e(
     time_ago($question["created_at"]),
@@ -91,7 +91,7 @@
     url("login"),
 ) ?>">◇ Save question</a><?php endif; ?><button class="share-button" type="button" data-share-url="<?= e(
     url("question", ["id" => $question["id"]]),
-) ?>" data-share-title="<?= e($question["title"]) ?>">↗ Share</button></div></article>
+) ?>" data-share-title="<?= e($question["title"]) ?>">↗ Share</button></div><?php if (current_user() && (int) current_user()["id"] !== (int) $question["user_id"]): $reportKind = "question"; $reportTargetId = (int) $question["id"]; include __DIR__ . "/../includes/report_form.php"; endif; ?></article>
 <section class="answers-section"><div class="section-heading"><h2><?= count(
     $answers,
 ) ?> <?= count($answers) === 1
@@ -168,7 +168,7 @@ if (
     "accepted_answer_id"
 ] === (int) $answer["id"]
     ? "Remove accepted"
-    : "✓ Accept answer" ?></button></form><?php endif; ?></div></article><?php
+    : "✓ Accept answer" ?></button></form><?php endif; ?><?php if (current_user() && (int) current_user()["id"] !== (int) $answer["user_id"]): $reportKind = "answer"; $reportTargetId = (int) $answer["id"]; include __DIR__ . "/../includes/report_form.php"; endif; ?></div></article><?php
     endforeach;
 else:
      ?><div class="empty-answer"><span>✦</span><h3>No answers yet</h3><p>Share a helpful explanation and be the first to answer.</p></div><?php
