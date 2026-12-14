@@ -19,15 +19,13 @@
     ? "selected"
     : "" ?>" href="<?= e(
     url("home", ["sort" => "answered"]),
-) ?>">Most answered</a></div><a class="filter-link" href="<?= e(
-    url("categories"),
-) ?>">All topics <span>⌄</span></a></div>
+) ?>">Most answered</a><?php if (current_user()): ?><a class="<?= $sort === "following" ? "selected" : "" ?>" href="<?= e(url("home", ["sort" => "following", "topic" => $topicFilter, "answers" => $answerFilter])) ?>">Following</a><?php endif; ?></div><form class="feed-filters" method="get"><input type="hidden" name="page" value="home"><input type="hidden" name="sort" value="<?= e($sort) ?>"><label>Topic<select name="topic"><option value="">All topics</option><?php foreach ($categories as $category): ?><option value="<?= e($category["slug"]) ?>" <?= $topicFilter === $category["slug"] ? "selected" : "" ?>><?= e($category["name"]) ?></option><?php endforeach; ?></select></label><label>Answers<select name="answers"><option value="">Any status</option><option value="unanswered" <?= $answerFilter === "unanswered" ? "selected" : "" ?>>Needs an answer</option><option value="answered" <?= $answerFilter === "answered" ? "selected" : "" ?>>Has answers</option></select></label><button class="button button-outline" type="submit">Filter</button><?php if ($topicFilter !== "" || $answerFilter !== ""): ?><a class="clear-filters" href="<?= e(url("home", ["sort" => $sort])) ?>">Clear</a><?php endif; ?></form></div>
 <?php if ($questions):
     foreach ($questions as $q) {
         include __DIR__ . "/../includes/question_card.php";
     }
 else:
-     ?><div class="empty-state"><span class="empty-icon">✦</span><h3>The feed is ready for its first question</h3><p>Start a conversation and help your community learn.</p><a class="button button-primary" href="<?= e(
+     ?><div class="empty-state"><span class="empty-icon">✦</span><h3><?= $sort === "following" ? "Your Following feed is quiet" : "The feed is ready for its first question" ?></h3><p><?= $sort === "following" ? "Follow a few students to see their questions here, or explore the latest community posts." : "Start a conversation and help your community learn." ?></p><a class="button button-primary" href="<?= e(
     url("ask"),
 ) ?>">Ask a question</a></div><?php
 endif; ?>
@@ -36,20 +34,20 @@ endif; ?>
 ): ?><nav class="pagination" aria-label="Feed pages"><?php if (
     $pageNum > 1
 ): ?><a href="<?= e(
-    url("home", ["sort" => $sort, "p" => $pageNum - 1]),
+    url("home", ["sort" => $sort, "topic" => $topicFilter, "answers" => $answerFilter, "p" => $pageNum - 1]),
 ) ?>">← Newer</a><?php endif; ?><span>Page <?= $pageNum ?> of <?= (int) ceil(
      $total / $perPage,
  ) ?></span><?php if (
     $pageNum < (int) ceil($total / $perPage)
 ): ?><a href="<?= e(
-    url("home", ["sort" => $sort, "p" => $pageNum + 1]),
+    url("home", ["sort" => $sort, "topic" => $topicFilter, "answers" => $answerFilter, "p" => $pageNum + 1]),
 ) ?>">Older →</a><?php endif; ?></nav><?php endif; ?></div>
 <aside class="sidebar"><div class="side-card welcome-card"><div class="welcome-icon">✳</div><p class="eyebrow">A BETTER WAY TO LEARN</p><h3>Learn out loud.</h3><p>Ask what you’re curious about. Share what you’ve figured out. Your next “aha” might be one conversation away.</p><a class="text-link" href="<?= e(
     url("categories"),
 ) ?>">Find your topic <span>→</span></a></div><div class="side-card"><div class="side-title"><h3>Explore topics</h3><a href="<?= e(
     url("categories"),
 ) ?>">See all</a></div><div class="topic-list"><?php foreach (
-    array_slice($categories, 0, 6)
+    array_slice(array_values(array_filter($categories, fn($category) => (int) $category["question_count"] > 0)), 0, 6)
     as $c
 ): ?><a class="topic-row" href="<?= e(
     url("category", ["slug" => $c["slug"]]),

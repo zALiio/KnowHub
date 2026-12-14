@@ -12,13 +12,14 @@
             <p class="eyebrow">One quick setup step</p>
             <h1>Connect your database</h1>
             <p>
-                KnowHub is ready, but it cannot reach MySQL yet. Create the database, import
-                the two SQL files, and check your local credentials.
+                KnowHub needs its database tables before it can start. For a fresh setup, import
+                <code>database/schema.sql</code> and then <code>database/seed.sql</code>. For an existing
+                KnowHub database, import <code>database/migrate-social-features.sql</code> instead.
             </p>
             <ol>
                 <li>Start Apache and MySQL in XAMPP.</li>
-                <li>Open phpMyAdmin and import <code>database/schema.sql</code>.</li>
-                <li>Then import <code>database/seed.sql</code>.</li>
+                <li>For a new database, import <code>database/schema.sql</code>, then <code>database/seed.sql</code>.</li>
+                <li>For existing data, import <code>database/migrate-social-features.sql</code> once. It adds profile photos, follows, and notifications without resetting data.</li>
                 <li>Check <code>config/config.php</code> for your database credentials.</li>
             </ol>
             <a class="button button-primary" href="README.md">Open setup guide</a>

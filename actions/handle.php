@@ -10,6 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     verify_csrf();
     $action = (string) ($_POST["action"] ?? "");
     $pdo = db();
+    $createdAvatarFile = null;
     try {
         switch ($action) {
             case "register":
@@ -52,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             case "login":
                 $identity = mb_strtolower(post_string("identity", 190));
                 $stmt = $pdo->prepare(
-                    "SELECT id,full_name,username,password_hash FROM users WHERE email=? OR username=? LIMIT 1",
+                    "SELECT id,full_name,username,avatar_path,password_hash FROM users WHERE email=? OR username=? LIMIT 1",
                 );
                 $stmt->execute([$identity, $identity]);
                 $user = $stmt->fetch();
@@ -74,6 +75,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     "id" => (int) $user["id"],
                     "full_name" => $user["full_name"],
                     "username" => $user["username"],
+                    "avatar_path" => $user["avatar_path"],
                 ];
                 flash("success", "You are signed in.");
                 safe_return((string) ($_POST["return"] ?? ""));
@@ -167,9 +169,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     );
                     redirect("question", ["id" => $id]);
                 }
+                $pdo->beginTransaction();
                 $pdo->prepare(
                     "INSERT INTO answers(question_id,user_id,body) VALUES(?,?,?)",
                 )->execute([$id, current_user()["id"], $body]);
+                $answerId = (int) $pdo->lastInsertId();
+                $owner = $pdo->prepare("SELECT user_id FROM questions WHERE id=?");
+                $owner->execute([$id]);
+                $questionOwner = (int) $owner->fetchColumn();
+                if ($questionOwner && $questionOwner !== (int) current_user()["id"]) {
+                    $pdo->prepare(
+                        "INSERT INTO notifications(recipient_id,actor_id,type,question_id,answer_id) VALUES(?,?, 'answer', ?, ?)",
+                    )->execute([$questionOwner, current_user()["id"], $id, $answerId]);
+                }
+                $pdo->commit();
                 flash("success", "Your answer has been posted.");
                 redirect("question", ["id" => $id]);
             case "answer_update":
@@ -224,15 +237,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $voteTable =
                     $kind === "answer" ? "answer_votes" : "question_votes";
                 $idCol = $kind === "answer" ? "answer_id" : "question_id";
-                $owner = $pdo->prepare(
-                    "SELECT user_id FROM {$table} WHERE id=?",
-                );
+                $owner = $pdo->prepare($kind === "answer"
+                    ? "SELECT user_id,question_id FROM answers WHERE id=?"
+                    : "SELECT user_id,id question_id FROM questions WHERE id=?");
                 $owner->execute([$id]);
-                $author = $owner->fetchColumn();
-                if (!$author) {
+                $target = $owner->fetch();
+                if (!$target) {
                     flash("error", "That post is no longer available.");
                     redirect("home");
                 }
+                $author = (int) $target["user_id"];
                 if ((int) $author === (int) current_user()["id"]) {
                     flash("error", "You cannot vote on your own post.");
                     redirect("question", [
@@ -253,6 +267,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $pdo->prepare(
                         "INSERT INTO {$voteTable}({$idCol},user_id,vote_value) VALUES(?,?,?) ON DUPLICATE KEY UPDATE vote_value=VALUES(vote_value)",
                     )->execute([$id, current_user()["id"], $value]);
+                    $pdo->prepare(
+                        "INSERT INTO notifications(recipient_id,actor_id,type,question_id,answer_id,vote_value) VALUES(?,?,?,?,?,?)",
+                    )->execute([
+                        $author,
+                        current_user()["id"],
+                        $kind === "answer" ? "answer_vote" : "question_vote",
+                        $target["question_id"],
+                        $kind === "answer" ? $id : null,
+                        $value,
+                    ]);
                 }
                 $pdo->commit();
                 redirect("question", [
@@ -283,9 +307,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     );
                     redirect("question", ["id" => $qid]);
                 }
+                $pdo->beginTransaction();
+                $previousAccepted = $pdo->prepare(
+                    "SELECT accepted_answer_id FROM questions WHERE id=? FOR UPDATE",
+                );
+                $previousAccepted->execute([$qid]);
+                $wasAccepted = (int) $previousAccepted->fetchColumn() === $aid;
                 $pdo->prepare(
                     "UPDATE questions SET accepted_answer_id=IF(accepted_answer_id=?,NULL,?) WHERE id=?",
                 )->execute([$aid, $aid, $qid]);
+                if (!$wasAccepted) {
+                    $answerOwner = $pdo->prepare("SELECT user_id FROM answers WHERE id=?");
+                    $answerOwner->execute([$aid]);
+                    $answerAuthor = (int) $answerOwner->fetchColumn();
+                    if ($answerAuthor && $answerAuthor !== (int) current_user()["id"]) {
+                        $pdo->prepare(
+                            "INSERT INTO notifications(recipient_id,actor_id,type,question_id,answer_id) VALUES(?,?,'accepted',?,?)",
+                        )->execute([$answerAuthor, current_user()["id"], $qid, $aid]);
+                    }
+                }
+                $pdo->commit();
                 flash("success", "Accepted answer updated.");
                 redirect("question", ["id" => $qid]);
             case "bookmark":
@@ -307,6 +348,77 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     flash("success", "Question saved to your bookmarks.");
                 }
                 redirect("question", ["id" => $qid]);
+            case "follow_toggle":
+                require_login();
+                $followedId = (int) ($_POST["user_id"] ?? 0);
+                $meId = (int) current_user()["id"];
+                if (!$followedId || $followedId === $meId) {
+                    flash("error", "You cannot follow your own profile.");
+                    redirect("profile", ["username" => current_user()["username"]]);
+                }
+                $profileLookup = $pdo->prepare("SELECT username FROM users WHERE id=?");
+                $profileLookup->execute([$followedId]);
+                $followedUsername = $profileLookup->fetchColumn();
+                if (!$followedUsername) {
+                    flash("error", "That profile is no longer available.");
+                    redirect("home");
+                }
+                $pdo->beginTransaction();
+                $existingFollow = $pdo->prepare(
+                    "SELECT 1 FROM follows WHERE follower_id=? AND followed_id=? FOR UPDATE",
+                );
+                $existingFollow->execute([$meId, $followedId]);
+                if ($existingFollow->fetchColumn()) {
+                    $pdo->prepare(
+                        "DELETE FROM follows WHERE follower_id=? AND followed_id=?",
+                    )->execute([$meId, $followedId]);
+                    $followMessage = "You unfollowed this student.";
+                } else {
+                    $pdo->prepare(
+                        "INSERT INTO follows(follower_id,followed_id) VALUES(?,?)",
+                    )->execute([$meId, $followedId]);
+                    $pdo->prepare(
+                        "INSERT INTO notifications(recipient_id,actor_id,type) VALUES(?,?,'follow')",
+                    )->execute([$followedId, $meId]);
+                    $followMessage = "You are now following this student.";
+                }
+                $pdo->commit();
+                flash("success", $followMessage);
+                redirect("profile", ["username" => $followedUsername]);
+            case "notifications_read_all":
+                require_login();
+                $pdo->prepare(
+                    "UPDATE notifications SET read_at=CURRENT_TIMESTAMP WHERE recipient_id=? AND read_at IS NULL",
+                )->execute([current_user()["id"]]);
+                redirect("notifications");
+            case "notification_open":
+                require_login();
+                $notificationId = (int) ($_POST["notification_id"] ?? 0);
+                $notificationQuery = $pdo->prepare(
+                    "SELECT n.type,n.question_id,actor.username actor_username FROM notifications n JOIN users actor ON actor.id=n.actor_id WHERE n.id=? AND n.recipient_id=?",
+                );
+                $notificationQuery->execute([
+                    $notificationId,
+                    current_user()["id"],
+                ]);
+                $notification = $notificationQuery->fetch();
+                if (!$notification) {
+                    redirect("notifications");
+                }
+                $pdo->prepare(
+                    "UPDATE notifications SET read_at=COALESCE(read_at,CURRENT_TIMESTAMP) WHERE id=? AND recipient_id=?",
+                )->execute([$notificationId, current_user()["id"]]);
+                if ($notification["type"] === "follow") {
+                    redirect("profile", [
+                        "username" => $notification["actor_username"],
+                    ]);
+                }
+                if ($notification["question_id"] !== null) {
+                    redirect("question", [
+                        "id" => (int) $notification["question_id"],
+                    ]);
+                }
+                redirect("notifications");
             case "profile_update":
                 require_login();
                 $name = post_string("full_name", 100);
@@ -318,9 +430,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     );
                     redirect("edit-profile");
                 }
+                $avatar = $_FILES["avatar"] ?? null;
+                $newAvatarPath = null;
+                $oldAvatarPath = null;
+                if ($avatar && (int) ($avatar["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    if ((int) $avatar["error"] !== UPLOAD_ERR_OK || (int) $avatar["size"] > 2 * 1024 * 1024 || empty($avatar["tmp_name"]) || !is_uploaded_file($avatar["tmp_name"])) {
+                        flash("error", "Choose an image smaller than 2 MB and try again.");
+                        redirect("edit-profile");
+                    }
+                    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($avatar["tmp_name"]);
+                    $extensions = ["image/jpeg" => "jpg", "image/png" => "png", "image/webp" => "webp"];
+                    if (!isset($extensions[$mime]) || @getimagesize($avatar["tmp_name"]) === false) {
+                        flash("error", "Use a JPG, PNG, or WebP image for your profile photo.");
+                        redirect("edit-profile");
+                    }
+                    $avatarDir = __DIR__ . "/../assets/uploads/avatars";
+                    if (!is_dir($avatarDir) && !mkdir($avatarDir, 0755, true) && !is_dir($avatarDir)) {
+                        flash("error", "The profile photo could not be saved. Please try again.");
+                        redirect("edit-profile");
+                    }
+                    $avatarName = bin2hex(random_bytes(16)) . "." . $extensions[$mime];
+                    $createdAvatarFile = $avatarDir . "/" . $avatarName;
+                    if (!move_uploaded_file($avatar["tmp_name"], $createdAvatarFile)) {
+                        $createdAvatarFile = null;
+                        flash("error", "The profile photo could not be saved. Please try again.");
+                        redirect("edit-profile");
+                    }
+                    $newAvatarPath = "assets/uploads/avatars/" . $avatarName;
+                    $oldAvatar = $pdo->prepare("SELECT avatar_path FROM users WHERE id=?");
+                    $oldAvatar->execute([current_user()["id"]]);
+                    $oldAvatarPath = (string) $oldAvatar->fetchColumn();
+                }
                 $pdo->prepare(
-                    "UPDATE users SET full_name=?,bio=? WHERE id=?",
-                )->execute([$name, $bio, current_user()["id"]]);
+                    "UPDATE users SET full_name=?,bio=?,avatar_path=COALESCE(?,avatar_path) WHERE id=?",
+                )->execute([$name, $bio, $newAvatarPath, current_user()["id"]]);
+                if ($newAvatarPath !== null) {
+                    if (str_starts_with($oldAvatarPath ?? "", "assets/uploads/avatars/")) {
+                        $oldAvatarFile = __DIR__ . "/../" . $oldAvatarPath;
+                        if (is_file($oldAvatarFile)) {
+                            unlink($oldAvatarFile);
+                        }
+                    }
+                    $_SESSION["user"]["avatar_path"] = $newAvatarPath;
+                    $createdAvatarFile = null;
+                }
                 $_SESSION["user"]["full_name"] = $name;
                 flash("success", "Your profile is updated.");
                 redirect("profile", ["username" => current_user()["username"]]);
@@ -329,6 +482,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 redirect("home");
         }
     } catch (PDOException $ex) {
+        if ($createdAvatarFile && is_file($createdAvatarFile)) {
+            unlink($createdAvatarFile);
+        }
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }

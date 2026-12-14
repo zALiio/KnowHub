@@ -31,6 +31,35 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!field) return;
       field.type = field.type === "password" ? "text" : "password";
       button.textContent = field.type === "password" ? "Show" : "Hide";
+      button.setAttribute(
+        "aria-label",
+        field.type === "password" ? "Show password" : "Hide password",
+      );
+    }),
+  );
+  document.querySelectorAll("[data-share-url]").forEach((button) =>
+    button.addEventListener("click", async () => {
+      const shareUrl = new URL(button.dataset.shareUrl, window.location.href).toString();
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: button.dataset.shareTitle || document.title,
+            url: shareUrl,
+          });
+        } else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+          const original = button.textContent;
+          button.textContent = "✓ Copied";
+          window.setTimeout(() => (button.textContent = original), 1800);
+        } else {
+          window.prompt("Copy this question link:", shareUrl);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          button.textContent = "Copy unavailable";
+          window.setTimeout(() => (button.textContent = "↗ Share"), 1800);
+        }
+      }
     }),
   );
   document.querySelectorAll("[data-confirm]").forEach((form) =>

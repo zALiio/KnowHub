@@ -30,18 +30,24 @@ $me = current_user();
   "search"
       ? e($_GET["q"] ?? "")
       : "" ?>"><kbd>⌘ K</kbd></form>
-  <div class="nav-actions"><a class="button button-primary button-ask" href="<?= e(
+  <div class="nav-actions"><?php if ($me): ?><a class="notification-link" href="<?= e(
+      url("notifications"),
+  ) ?>" aria-label="Notifications<?= $unreadNotifications ? ", {$unreadNotifications} unread" : "" ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg><?php if (
+      $unreadNotifications
+  ): ?><small><?= $unreadNotifications > 9 ? "9+" : $unreadNotifications ?></small><?php endif; ?></a><?php endif; ?><a class="button button-primary button-ask" href="<?= e(
       url("ask"),
   ) ?>"><span>＋</span> Ask a question</a>
   <?php if (
       $me
-  ): ?><div class="user-menu"><button class="nav-avatar" type="button" aria-label="Open account menu" aria-expanded="false" data-user-toggle><?= e(
-    initials($me["full_name"]),
+  ): ?><div class="user-menu"><button class="nav-avatar" type="button" aria-label="Open account menu" aria-expanded="false" data-user-toggle><?= avatar_markup(
+    $me["avatar_path"] ?? null,
+    $me["full_name"],
+    "nav-avatar-image",
 ) ?></button><div class="user-dropdown"><a href="<?= e(
     url("profile", ["username" => $me["username"]]),
 ) ?>">My profile</a><a href="<?= e(
     url("bookmarks"),
-) ?>">Saved questions</a><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="logout"><button>Sign out</button></form></div></div>
+) ?>">Saved questions</a><a href="<?= e(url("notifications")) ?>">Notifications</a><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="logout"><button>Sign out</button></form></div></div>
   <?php else: ?><a class="login-link" href="<?= e(
     url("login"),
 ) ?>">Sign in</a><a class="button button-quiet" href="<?= e(

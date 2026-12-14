@@ -16,6 +16,7 @@ $allowedPages = [
     "profile",
     "edit-profile",
     "bookmarks",
+    "notifications",
 ];
 if (!in_array($page, $allowedPages, true)) {
     $page = "home";
@@ -23,6 +24,9 @@ if (!in_array($page, $allowedPages, true)) {
 try {
     $pdo = db();
     $pdo->query("SELECT 1 FROM categories LIMIT 0");
+    $pdo->query("SELECT avatar_path FROM users LIMIT 0");
+    $pdo->query("SELECT follower_id FROM follows LIMIT 0");
+    $pdo->query("SELECT recipient_id FROM notifications LIMIT 0");
 } catch (Throwable) {
     http_response_code(503);
     require __DIR__ . "/pages/setup.php";
@@ -37,10 +41,23 @@ $categories = $pdo
         "SELECT c.*, (SELECT COUNT(*) FROM questions q WHERE q.category_id=c.id) question_count FROM categories c ORDER BY c.name",
     )
     ->fetchAll();
+$unreadNotifications = 0;
+if (current_user()) {
+    $unread = $pdo->prepare(
+        "SELECT COUNT(*) FROM notifications WHERE recipient_id=? AND read_at IS NULL",
+    );
+    $unread->execute([current_user()["id"]]);
+    $unreadNotifications = (int) $unread->fetchColumn();
+}
 $sort = (string) ($_GET["sort"] ?? "newest");
+$topicFilter = (string) ($_GET["topic"] ?? "");
+$answerFilter = in_array((string) ($_GET["answers"] ?? ""), ["answered", "unanswered"], true)
+    ? (string) $_GET["answers"]
+    : "";
 $order =
     [
         "newest" => "q.created_at DESC",
+        "following" => "q.created_at DESC",
         "popular" => "vote_score DESC, q.created_at DESC",
         "answered" => "answer_count DESC, q.created_at DESC",
     ][$sort] ?? "q.created_at DESC";
@@ -50,20 +67,43 @@ $perPage = 8;
 $pageNum = max(1, (int) ($_GET["p"] ?? 1));
 $offset = ($pageNum - 1) * $perPage;
 $baseSelect =
-    "SELECT q.*,u.full_name,u.username,c.name category_name,c.slug category_slug,(SELECT COUNT(*) FROM answers a WHERE a.question_id=q.id) answer_count,(SELECT COALESCE(SUM(v.vote_value),0) FROM question_votes v WHERE v.question_id=q.id) vote_score";
+    "SELECT q.*,u.full_name,u.username,u.avatar_path,c.name category_name,c.slug category_slug,(SELECT COUNT(*) FROM answers a WHERE a.question_id=q.id) answer_count,(SELECT COALESCE(SUM(v.vote_value),0) FROM question_votes v WHERE v.question_id=q.id) vote_score";
 if ($page === "home") {
-    $total = (int) $pdo->query("SELECT COUNT(*) FROM questions")->fetchColumn();
-    $questions = $pdo
-        ->query(
-            $baseSelect .
-                " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id ORDER BY " .
-                $order .
-                " LIMIT " .
-                (int) $perPage .
-                " OFFSET " .
-                (int) $offset,
-        )
-        ->fetchAll();
+    $followingOnly = $sort === "following" && current_user();
+    $filters = [];
+    $filterParams = [];
+    if ($followingOnly) {
+        $filters[] = "q.user_id IN (SELECT followed_id FROM follows WHERE follower_id=?)";
+        $filterParams[] = (int) current_user()["id"];
+    }
+    if ($topicFilter !== "") {
+        $filters[] = "c.slug=?";
+        $filterParams[] = $topicFilter;
+    }
+    if ($answerFilter === "answered") {
+        $filters[] = "EXISTS (SELECT 1 FROM answers a WHERE a.question_id=q.id)";
+    } elseif ($answerFilter === "unanswered") {
+        $filters[] = "NOT EXISTS (SELECT 1 FROM answers a WHERE a.question_id=q.id)";
+    }
+    $feedWhere = $filters ? " WHERE " . implode(" AND ", $filters) : "";
+    $count = $pdo->prepare(
+        "SELECT COUNT(*) FROM questions q JOIN categories c ON c.id=q.category_id" . $feedWhere,
+    );
+    $count->execute($filterParams);
+    $total = (int) $count->fetchColumn();
+    $feed = $pdo->prepare(
+        $baseSelect .
+            " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id" .
+            $feedWhere .
+            " ORDER BY " .
+            $order .
+            " LIMIT " .
+            (int) $perPage .
+            " OFFSET " .
+            (int) $offset,
+    );
+    $feed->execute($filterParams);
+    $questions = $feed->fetchAll();
 } elseif ($page === "category") {
     $slug = (string) ($_GET["slug"] ?? "");
     $cat = $pdo->prepare("SELECT * FROM categories WHERE slug=?");
@@ -130,7 +170,7 @@ if ($page === "question") {
     } else {
         $title = $question["title"];
         $a = $pdo->prepare(
-            "SELECT a.*,u.full_name,u.username,av.vote_value my_vote,(SELECT COALESCE(SUM(v.vote_value),0) FROM answer_votes v WHERE v.answer_id=a.id) vote_score FROM answers a JOIN users u ON u.id=a.user_id LEFT JOIN answer_votes av ON av.answer_id=a.id AND av.user_id=? WHERE a.question_id=? ORDER BY (a.id=?) DESC,a.created_at ASC",
+            "SELECT a.*,u.full_name,u.username,u.avatar_path,av.vote_value my_vote,(SELECT COALESCE(SUM(v.vote_value),0) FROM answer_votes v WHERE v.answer_id=a.id) vote_score FROM answers a JOIN users u ON u.id=a.user_id LEFT JOIN answer_votes av ON av.answer_id=a.id AND av.user_id=? WHERE a.question_id=? ORDER BY (a.id=?) DESC,a.created_at ASC",
         );
         $a->execute([
             current_user()["id"] ?? 0,
@@ -163,6 +203,18 @@ if ($page === "profile") {
         $s = $pdo->prepare("SELECT COUNT(*) FROM answers WHERE user_id=?");
         $s->execute([$profile["id"]]);
         $profile["answer_count"] = (int) $s->fetchColumn();
+        $s = $pdo->prepare("SELECT COUNT(*) FROM follows WHERE followed_id=?");
+        $s->execute([$profile["id"]]);
+        $profile["followers_count"] = (int) $s->fetchColumn();
+        $s = $pdo->prepare("SELECT COUNT(*) FROM follows WHERE follower_id=?");
+        $s->execute([$profile["id"]]);
+        $profile["following_count"] = (int) $s->fetchColumn();
+        $isFollowing = false;
+        if (current_user() && (int) current_user()["id"] !== (int) $profile["id"]) {
+            $s = $pdo->prepare("SELECT 1 FROM follows WHERE follower_id=? AND followed_id=?");
+            $s->execute([current_user()["id"], $profile["id"]]);
+            $isFollowing = (bool) $s->fetchColumn();
+        }
         $s = $pdo->prepare(
             $baseSelect .
                 " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id WHERE q.user_id=? ORDER BY q.created_at DESC LIMIT 6",
@@ -206,6 +258,15 @@ if ($page === "bookmarks") {
     );
     $s->execute([current_user()["id"]]);
     $questions = $s->fetchAll();
+}
+if ($page === "notifications") {
+    $title = "Notifications";
+    require_login();
+    $s = $pdo->prepare(
+        "SELECT n.*,actor.full_name actor_name,actor.username actor_username,actor.avatar_path actor_avatar,q.title question_title FROM notifications n JOIN users actor ON actor.id=n.actor_id LEFT JOIN questions q ON q.id=n.question_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 60",
+    );
+    $s->execute([current_user()["id"]]);
+    $notifications = $s->fetchAll();
 }
 include __DIR__ . "/includes/header.php";
 if (is_file($contentFile)) {

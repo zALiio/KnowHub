@@ -19,7 +19,7 @@
 ) ?>"><?= e(
     $q["category_name"],
 ) ?></a><span class="meta-dot">·</span><span><?= e(
-    nice_date($q["created_at"]),
+    time_ago($q["created_at"]),
 ) ?></span><?php if (
     (int) $q["answer_count"] > 0
 ): ?><span class="answered-label">✓ Answered</span><?php endif; ?></div><h3><a href="<?= e(
@@ -36,12 +36,16 @@ if ($cardTags): ?><div class="tag-row"><?php foreach (
 ) ?></span><?php endforeach; ?></div><?php endif;
 ?><div class="card-footer"><a class="author-mini" href="<?= e(
     url("profile", ["username" => $q["username"]]),
-) ?>"><span class="avatar avatar-sm"><?= e(
-    initials($q["full_name"]),
-) ?></span><span><?= e(
+) ?>"><?= avatar_markup(
+    $q["avatar_path"] ?? null,
+    $q["full_name"],
+    "avatar avatar-sm",
+) ?><span><?= e(
     $q["full_name"],
 ) ?></span></a><a class="answer-count" href="<?= e(
     url("question", ["id" => $q["id"]]),
 ) ?>"><span>▤</span><?= (int) $q[
     "answer_count"
-] ?> answers <span class="arrow">→</span></a></div></div></article>
+] ?> answers <span class="arrow">→</span></a><button class="share-button" type="button" data-share-url="<?= e(
+    url("question", ["id" => $q["id"]]),
+) ?>" data-share-title="<?= e($q["title"]) ?>">↗ Share</button></div></div></article>

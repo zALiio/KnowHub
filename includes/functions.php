@@ -79,6 +79,30 @@ function nice_date(string $date): string
 {
     return date("M j, Y", strtotime($date));
 }
+function time_ago(string $date): string
+{
+    $seconds = max(0, time() - strtotime($date));
+    if ($seconds < 60) {
+        return "just now";
+    }
+    if ($seconds < 3600) {
+        return floor($seconds / 60) . "m ago";
+    }
+    if ($seconds < 86400) {
+        return floor($seconds / 3600) . "h ago";
+    }
+    if ($seconds < 604800) {
+        return floor($seconds / 86400) . "d ago";
+    }
+    return nice_date($date);
+}
+function avatar_markup(?string $path, string $name, string $classes): string
+{
+    if ($path !== null && $path !== "") {
+        return '<img class="' . e($classes) . '" src="' . e($path) . '" alt="" loading="lazy">';
+    }
+    return '<span class="' . e($classes) . '" aria-hidden="true">' . e(initials($name)) . '</span>';
+}
 function reputation_for(int $userId): int
 {
     $q = db()->prepare(

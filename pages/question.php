@@ -34,18 +34,20 @@
 <article class="question-detail"><div class="detail-meta"><a class="category-pill" href="<?= e(
     url("category", ["slug" => $question["category_slug"]]),
 ) ?>"><?= e($question["category_name"]) ?></a><span><?= e(
-    nice_date($question["created_at"]),
+    time_ago($question["created_at"]),
 ) ?></span><?php if (
     $question["updated_at"] !== $question["created_at"]
 ): ?><span>· Edited <?= e(
-    nice_date($question["updated_at"]),
+    time_ago($question["updated_at"]),
 ) ?></span><?php endif; ?></div><h1><?= e(
     $question["title"],
 ) ?></h1><div class="detail-author"><a class="author-mini" href="<?= e(
     url("profile", ["username" => $question["username"]]),
-) ?>"><span class="avatar"><?= e(
-    initials($question["full_name"]),
-) ?></span><span><b><?= e($question["full_name"]) ?></b><small>@<?= e(
+) ?>"><?= avatar_markup(
+    $question["avatar_path"] ?? null,
+    $question["full_name"],
+    "avatar",
+) ?><span><b><?= e($question["full_name"]) ?></b><small>@<?= e(
     $question["username"],
 ) ?> · <?= reputation_for(
      (int) $question["user_id"],
@@ -87,7 +89,9 @@
     ? "◆ Saved"
     : "◇ Save question" ?></button></form><?php else: ?><a class="save-button" href="<?= e(
     url("login"),
-) ?>">◇ Save question</a><?php endif; ?></div></article>
+) ?>">◇ Save question</a><?php endif; ?><button class="share-button" type="button" data-share-url="<?= e(
+    url("question", ["id" => $question["id"]]),
+) ?>" data-share-title="<?= e($question["title"]) ?>">↗ Share</button></div></article>
 <section class="answers-section"><div class="section-heading"><h2><?= count(
     $answers,
 ) ?> <?= count($answers) === 1
@@ -147,9 +151,11 @@ if (
     ? "voted"
     : "" ?>" name="value" value="-1" aria-label="Downvote answer">↓</button></form></div><a class="author-mini" href="<?= e(
     url("profile", ["username" => $answer["username"]]),
-) ?>"><span class="avatar avatar-sm"><?= e(
-    initials($answer["full_name"]),
-) ?></span><span><?= e($answer["full_name"]) ?></span><small><?= reputation_for(
+) ?>"><?= avatar_markup(
+    $answer["avatar_path"] ?? null,
+    $answer["full_name"],
+    "avatar avatar-sm",
+) ?><span><?= e($answer["full_name"]) ?></span><small><?= reputation_for(
     (int) $answer["user_id"],
 ) ?> rep</small></a><?php if (
      current_user() &&

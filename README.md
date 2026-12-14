@@ -15,7 +15,10 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 - Question and answer upvotes/downvotes with change and remove behavior.
 - Reputation calculated from the current votes: +10 per upvote and −2 per downvote. Scores are derived from vote rows, so changing or removing a vote and deleting content cannot leave a stale stored balance.
 - Accepted answers and saved questions.
-- Responsive layout, keyboard-visible focus, form feedback, password visibility controls, and confirmation before deleting.
+- Student follows and a Following feed for questions from people you follow.
+- In-app notifications for new followers, answers, and question or answer votes.
+- Profile photo uploads, question sharing, relative post times, and a responsive footer.
+- Responsive layout, keyboard-visible focus, form feedback, password visibility controls for both password fields, and confirmation before deleting.
 
 ## Requirements
 
@@ -35,6 +38,12 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 7. Visit `http://localhost/KnowHub/`.
 
 `schema.sql` drops and recreates KnowHub's tables. Import it only when setting up a fresh project database or when you intentionally want to reset project data. Do not import it over real data.
+
+### Upgrade an existing database
+
+If you already have KnowHub data, do not re-import `schema.sql`: it drops and recreates the tables. Instead, import `database/migrate-social-features.sql` once. It adds the avatar column and creates the follows and notifications tables while keeping existing users, questions, and answers.
+
+Uploaded profile photos are limited to 2 MB and accepted as JPG, PNG, or WebP. Apache/PHP must allow file uploads and write access to `assets/uploads/avatars/`.
 
 ### Demo accounts
 
@@ -63,10 +72,11 @@ All page requests use the small front controller at `index.php`:
 - `?page=login` and `?page=register` — authentication.
 - `?page=profile&username=…` and `?page=edit-profile` — student profiles.
 - `?page=bookmarks` — signed-in user's saved questions.
+- `?page=notifications` — the signed-in user's activity inbox.
 
 ## Database design
 
-`database/schema.sql` defines the InnoDB tables. `users` own questions and answers; each question belongs to a category. `question_tags` links questions and tags. Separate `question_votes` and `answer_votes` tables enforce one vote per user per target with composite primary keys and foreign keys. `bookmarks` uses the same composite-key pattern. Cascading foreign keys remove dependent votes, tags, bookmarks, and answers with their parent content. The accepted answer uses a nullable foreign key.
+`database/schema.sql` defines the InnoDB tables. `users` own questions and answers; each question belongs to a category. `question_tags` links questions and tags. Separate `question_votes` and `answer_votes` tables enforce one vote per user per target with composite primary keys and foreign keys. `bookmarks` and `follows` use the same relationship pattern. `notifications` stores in-app follow, answer, accepted-answer, and vote activity. Cascading foreign keys remove dependent votes, tags, bookmarks, follows, and notifications with their parent records. The accepted answer uses a nullable foreign key.
 
 Reputation is calculated from live votes, not copied into a user balance or a ledger. This keeps vote changes/removals and content deletion consistent without a second set of bookkeeping writes. The query applies +10 for an upvote and −2 for a downvote.
 
@@ -93,9 +103,9 @@ KnowHub/
 ├── assets/images/             README banner and repository preview artwork
 ├── assets/js/app.js           Small browser interactions
 ├── config/                    Database configuration and PDO connection
-├── database/                  Schema and sample data
+├── database/                  Schema, sample data, and data-preserving upgrade
 ├── includes/                  Bootstrap, helpers, shared layout, question card
-├── pages/                     Page templates
+├── pages/                     Page templates, including notifications
 ├── index.php                  Routes and page data
 └── README.md
 ```
@@ -108,4 +118,4 @@ For five students, assign: (1) UI and responsive CSS; (2) authentication and pro
 
 GitHub Actions runs `php -l` against every PHP file on pushes and pull requests. This checks PHP syntax; it does not exercise database queries or application flows. PHP, MySQL, and XAMPP were not available in the development workspace, so the application has not yet been verified against a live PHP/MySQL server here. Before presenting, import the schema and seed data locally and walk through registration, question/answer ownership, voting changes/removals, accepted answers, bookmarks, search, and mobile layout.
 
-Current MVP limits: the interface is English-first; no avatar uploads, notifications, admin moderation, or social sign-in. The feed paginates; topic and search results currently show their matching records without separate pagination controls. Font loading can use Google Fonts when online, with local system font fallbacks available.
+Current MVP limits: the interface is English-first; there are no email notifications, follow preferences, admin moderation, or social sign-in. The Following feed shows questions from followed students. The feed paginates; topic and search results currently show their matching records without separate pagination controls. Font loading can use Google Fonts when online, with local system font fallbacks available.
