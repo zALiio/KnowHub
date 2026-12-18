@@ -3148,7 +3148,8 @@ body{background-size:140% 140%;animation:ambient-shift 24s ease-in-out infinite 
 .nav-links a.active:after,.nav-links a:hover:after{transform:scaleX(1)}
 .nav-links a:hover{text-shadow:0 0 18px rgba(149,169,255,.3)}
 .nav-search{transition:border-color .22s,box-shadow .22s,background .22s}
-.nav-search:focus-within{border-color:rgba(124,151,255,.6);box-shadow:0 0 0 3px rgba(90,119,255,.1),0 0 25px rgba(90,119,255,.08);background:rgba(255,255,255,.075)}
+.nav-search:focus-within{border-color:rgba(124,151,255,.45);box-shadow:0 0 0 3px rgba(90,119,255,.08);background:rgba(255,255,255,.055)}
+.nav-search input:focus-visible{outline:none;box-shadow:none}
 .brand-mark{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
 .brand:hover .brand-mark{transform:rotate(-8deg) scale(1.07);box-shadow:0 0 27px rgba(91,122,255,.45)}
 .mobile-menu{transition:border-color .2s,box-shadow .2s}
