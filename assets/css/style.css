@@ -3051,6 +3051,11 @@ input::placeholder,textarea::placeholder { color:#74809f; }
   .feed-filters .button{grid-column:2;grid-row:2;justify-self:end;min-width:92px}
   .feed-filters .clear-filters{grid-column:1;grid-row:2;align-self:center}
 }
+@media(max-width:760px){
+  .question-card{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start;width:100%;min-width:0;gap:10px}
+  .question-card>.question-main{width:100%;min-width:0}
+  .question-main h3,.question-excerpt{overflow-wrap:anywhere}
+}
 html[dir="rtl"] body{font-family:Tahoma,Arial,"DM Sans",sans-serif}
 html[dir="rtl"] .nav-shell,html[dir="rtl"] .nav-actions,html[dir="rtl"] .profile-hero,html[dir="rtl"] .profile-tabs,html[dir="rtl"] .profile-about-card,html[dir="rtl"] .profile-stats-card{direction:rtl}
 html[dir="rtl"] .nav-search input{text-align:right}
