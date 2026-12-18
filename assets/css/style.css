@@ -2003,6 +2003,13 @@ h3 {
   min-height: 36px;
   font-size: 10px;
 }
+.profile-signin {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 11px;
+  white-space: nowrap;
+}
 .profile-avatar-preview {
   width: 64px;
   height: 64px;
@@ -2717,8 +2724,11 @@ h3 {
   }
   .profile-hero {
     align-items: flex-start;
+    flex-wrap: wrap;
     gap: 13px;
   }
+  .profile-info { min-width: 0; }
+  .profile-follow,.profile-signin { margin-left: auto; }
   .profile-avatar {
     width: 61px;
     height: 61px;
@@ -2969,6 +2979,8 @@ input::placeholder,textarea::placeholder { color:#74809f; }
 @media(max-width:760px){.hero-row{min-height:350px;padding:35px 23px}.hero-row h1{font-size:clamp(2.3rem,8vw,3.4rem)}.content-grid{padding-top:32px}.footer-main{grid-template-columns:1fr 1fr;padding:40px 22px 32px}.footer-about,.footer-newsletter{grid-column:1/-1}.footer-bottom{padding:17px 22px}.footer-legal{width:100%;justify-content:flex-start;flex-wrap:wrap;margin-left:0}.support-banner{align-items:flex-start;flex-direction:column}.support-intro{padding-top:44px}}
 @media(max-width:480px){.hero-row{margin-top:10px;min-height:360px;padding:31px 18px;border-radius:22px}.hero-art{right:-105px;opacity:.28}.hero-actions{flex-wrap:wrap}.question-card{padding:16px 13px}.card-footer{flex-wrap:wrap;gap:8px}.footer-main{gap:27px 18px}.footer-newsletter{padding:19px}.footer-bottom{gap:10px}.footer-bottom>span:nth-child(2){margin-left:auto}.footer-legal{gap:15px}.support-layout,.contact-grid{grid-template-columns:1fr}.support-card,.contact-card{padding:22px}.support-banner{padding:22px}}
 @media(prefers-reduced-motion:reduce){.reveal-on-scroll{opacity:1;transform:none}.hero-art .bubble-main,.hero-art .bubble-ai,.hero-art .bubble-py,.hero-art .float-card,.footer-spark{animation:none}}
+
+@media(max-width:760px){.profile-hero{flex-wrap:wrap}.profile-info{min-width:0}.profile-follow,.profile-signin{margin-left:auto}}
 
 /* Ambient motion: purposeful, lightweight cues throughout the community. */
 body{background-size:140% 140%;animation:ambient-shift 24s ease-in-out infinite alternate}

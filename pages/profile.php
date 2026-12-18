@@ -28,6 +28,11 @@
           <?= $isFollowing ? "✓ Following" : "＋ Follow" ?>
         </button>
       </form>
+    <?php else: ?>
+      <a class="button button-primary profile-follow profile-signin" href="<?= e(url(
+          "login",
+          ["return" => url("profile", ["username" => $profile["username"]])],
+      )) ?>">＋ Sign in to follow</a>
     <?php endif; ?>
   </section>
   <section class="stats-row">
