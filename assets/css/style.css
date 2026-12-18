@@ -1,19 +1,20 @@
 :root {
-  --navy: #142a45;
-  --navy-2: #1c3c60;
-  --blue: #327bd2;
-  --blue-dark: #2368bd;
-  --sky: #eaf3ff;
-  --ink: #1c2b3d;
-  --muted: #788798;
-  --line: #e7ebf0;
+  --navy: #101834;
+  --navy-2: #192750;
+  --blue: #456dff;
+  --blue-dark: #3454da;
+  --sky: #edf1ff;
+  --ink: #202a45;
+  --muted: #78839a;
+  --line: #e6e9f1;
   --paper: #fff;
-  --bg: #f7f9fc;
-  --green: #298363;
-  --green-bg: #edf8f2;
+  --bg: #f6f7fa;
+  --green: #1d513c;
+  --green-bg: #edf8e9;
+  --lime: #c3f438;
   --red: #bd4b4b;
-  --shadow: 0 8px 28px rgba(23, 44, 70, 0.055);
-  --radius: 14px;
+  --shadow: 0 16px 42px rgba(19, 34, 71, 0.08);
+  --radius: 18px;
 }
 * {
   box-sizing: border-box;
@@ -23,7 +24,7 @@ html {
 }
 body {
   margin: 0;
-  background: var(--bg);
+  background: radial-gradient(ellipse at 50% 0, rgba(69,109,255,.055), transparent 36rem), var(--bg);
   color: var(--ink);
   font-family: "DM Sans", Arial, sans-serif;
   font-size: 15px;
@@ -88,9 +89,9 @@ h3 {
   top: 0;
   z-index: 20;
   height: 76px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.9);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(18px);
 }
 .nav-shell {
   max-width: 1200px;
@@ -131,13 +132,13 @@ h3 {
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 12px;
-  background: var(--navy);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #456dff, #17275d);
   color: #fff;
   font-family: Manrope, sans-serif;
   font-size: 21px;
   font-weight: 800;
-  box-shadow: 0 5px 12px rgba(20, 42, 69, 0.15);
+  box-shadow: 0 8px 18px rgba(48, 78, 190, 0.28);
 }
 .nav-links {
   display: flex;
@@ -376,7 +377,7 @@ h3 {
   margin: 0;
 }
 .page-shell {
-  max-width: 1200px;
+  max-width: 1320px;
   min-height: calc(100vh - 170px);
   margin: 0 auto;
   padding: 0 28px 70px;
@@ -422,9 +423,15 @@ h3 {
   align-items: center;
   justify-content: space-between;
   padding: 54px 8px 46px;
-  border-bottom: 1px solid var(--line);
+  border: 1px solid rgba(145, 166, 255, .18);
+  border-radius: 0 0 30px 30px;
+  background: radial-gradient(ellipse at 78% 20%, rgba(74, 111, 255, .3), transparent 34%), linear-gradient(125deg, #111a3e 0%, #18295a 58%, #1e3678 100%);
+  box-shadow: 0 22px 55px rgba(20, 36, 84, .16);
   overflow: hidden;
+  color: #fff;
+  isolation: isolate;
 }
+.hero-row:before { position:absolute; inset:0; z-index:-1; content:""; opacity:.2; background:repeating-linear-gradient(90deg, transparent 0 48px, rgba(147,169,255,.16) 49px, transparent 50px); mask-image:linear-gradient(90deg,transparent,#000 65%); }
 .eyebrow {
   margin-bottom: 13px;
   color: #8797a8;
@@ -445,15 +452,16 @@ h3 {
   margin-bottom: 17px;
   font-size: clamp(2.4rem, 4vw, 3.35rem);
   letter-spacing: -0.055em;
+  color: #fff;
 }
 .hero-row h1 span,
 .search-intro h1 span {
-  color: var(--blue);
+  color: #aebeff;
 }
 .hero-copy {
   max-width: 455px;
   margin-bottom: 24px;
-  color: #758496;
+  color: #d1d9f3;
   font-size: 14px;
   line-height: 1.8;
 }
@@ -485,6 +493,10 @@ h3 {
   place-items: center;
   flex: 0 0 405px;
 }
+.hero-art .orbit { border-color:rgba(158,178,255,.3); }
+.hero-art .hero-bubble { box-shadow:0 18px 45px rgba(0,0,0,.24),0 0 34px rgba(76,116,255,.18); }
+.hero-art .float-card { background:rgba(255,255,255,.94); animation:float-card 5s ease-in-out infinite; }
+@keyframes float-card { 50% { transform:translateY(-8px) rotate(1deg); } }
 .orbit {
   position: absolute;
   border: 1px solid #e4ecf5;
@@ -587,6 +599,19 @@ h3 {
   gap: 30px;
   padding-top: 35px;
 }
+.question-card,.side-card,.category-card,.surface-form,.answer-card,.question-detail,.moderation-card { border-radius:var(--radius); box-shadow:0 8px 26px rgba(22,35,71,.045); }
+.question-card { transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+.question-card:hover { transform:translateY(-3px); box-shadow:0 15px 34px rgba(22,35,71,.1); }
+.button-primary { background:linear-gradient(115deg,var(--blue),#675cf5); box-shadow:0 8px 18px rgba(69,109,255,.2); transition:transform .18s ease,box-shadow .18s ease; }
+.button-primary:hover { transform:translateY(-2px); box-shadow:0 12px 23px rgba(69,109,255,.3); }
+.category-pill,.tag { border-radius:999px; }
+.welcome-card { background:linear-gradient(150deg,#173c2e,#102b24); color:#eff8ec; }
+.welcome-card h3,.welcome-card .eyebrow { color:#fff; }
+.welcome-card .text-link { color:var(--lime); }
+.welcome-icon { background:rgba(195,244,56,.13); color:var(--lime); }
+.topic-glyph { background:#f0f5d9; color:#50702b; }
+.category-card:nth-child(3n + 2) .category-icon,.category-card:nth-child(3n) .category-icon { background:#eef4d5; color:#44632c; }
+.category-card:hover { border-color:#c4f05b; box-shadow:0 14px 35px rgba(48,81,48,.12); }
 .feed-column {
   min-width: 0;
 }
@@ -2729,6 +2754,35 @@ h3 {
     margin-left: 0;
     font-size: 8px;
   }
+}
+@media (max-width: 760px) {
+  .hero-row { margin:0 -5px; padding:36px 19px 30px; border-radius:0 0 24px 24px; }
+  .hero-row h1 { max-width:620px; font-size:clamp(2rem,8vw,2.8rem); }
+  .hero-copy { max-width:46ch; font-size:14px; }
+  .hero-art { opacity:.18; }
+  .page-shell { padding-bottom:46px; }
+  .question-excerpt { font-size:12px; }
+  .question-main h3 { font-size:16px; }
+  .card-meta,.author-mini,.answer-count { font-size:11px; }
+  .category-card p { font-size:12px; }
+  .feed-tabs { max-width:100%; overflow-x:auto; scrollbar-width:thin; }
+  .feed-tabs a { flex:0 0 auto; font-size:12px; }
+  .footer-links { font-size:10px; }
+}
+@media (max-width: 380px) {
+  .nav-shell { gap:6px; padding-inline:10px; }
+  .brand { font-size:15px; }
+  .nav-actions { gap:4px; }
+  .button-ask { padding-inline:8px; font-size:10px; }
+  .question-card { gap:8px; padding:13px 10px; }
+  .vote-rail { flex-basis:30px; width:30px; }
+  .feed-tabs { gap:14px; }
+  .category-grid { grid-template-columns:1fr; }
+}
+@media (min-width: 1500px) {
+  .page-shell { max-width:1420px; }
+  .hero-row { min-height:430px; padding-inline:clamp(24px,5vw,78px); }
+  .content-grid { grid-template-columns:minmax(0,1fr) 330px; gap:38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
