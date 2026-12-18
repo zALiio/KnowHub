@@ -135,7 +135,7 @@ function time_ago(string $date): string
 function avatar_markup(?string $path, string $name, string $classes): string
 {
     if ($path !== null && $path !== "") {
-        return '<img class="' . e($classes) . '" src="' . e($path) . '" alt="" loading="lazy">';
+        return '<img class="' . e($classes) . '" src="' . e($path) . '" data-avatar-fallback="' . e(initials($name)) . '" alt="" loading="lazy">';
     }
     return '<span class="' . e($classes) . '" aria-hidden="true">' . e(initials($name)) . '</span>';
 }

@@ -1,4 +1,17 @@
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("img[data-avatar-fallback]").forEach((image) => {
+    const showInitials = () => {
+      if (!image.isConnected) return;
+      const fallback = document.createElement("span");
+      fallback.className = `${image.className} avatar-fallback`;
+      fallback.setAttribute("aria-hidden", "true");
+      fallback.textContent = image.dataset.avatarFallback || "?";
+      image.replaceWith(fallback);
+    };
+    image.addEventListener("error", showInitials, { once: true });
+    if (image.complete && image.naturalWidth === 0) showInitials();
+  });
+
   const toggle = document.querySelector("[data-menu-toggle]");
   const nav = document.querySelector("[data-nav]");
   toggle?.addEventListener("click", () => {
