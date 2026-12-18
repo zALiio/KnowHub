@@ -3056,6 +3056,24 @@ input::placeholder,textarea::placeholder { color:#74809f; }
   .question-card>.question-main{width:100%;min-width:0}
   .question-main h3,.question-excerpt{overflow-wrap:anywhere}
 }
+/* Use more of the available space on high-resolution laptop and desktop screens. */
+@media(min-width:1440px){
+  body{font-size:16px}
+  .page-shell{max-width:2200px;padding-inline:clamp(48px,4vw,88px)}
+  .nav-shell{max-width:2280px;padding-inline:clamp(40px,3.2vw,76px);gap:clamp(28px,2.4vw,48px)}
+  .nav-links a{font-size:14px}
+  .hero-row{min-height:480px;padding-inline:clamp(56px,6vw,120px)}
+  .hero-row h1{max-width:780px;font-size:clamp(4.5rem,4.4vw,5.6rem)}
+  .hero-copy{max-width:570px;font-size:17px}
+  .content-grid{grid-template-columns:minmax(0,1fr) 380px;gap:clamp(40px,3vw,70px)}
+  .feed-heading h2{font-size:2rem}
+  .question-card{gap:20px;padding:26px 30px}
+  .question-main h3{font-size:clamp(1.25rem,1.2vw,1.55rem)}
+  .question-excerpt{font-size:14px}
+  .card-meta{font-size:12px}
+  .tag{font-size:11px}
+  .footer-main,.footer-bottom{max-width:1900px}
+}
 html[dir="rtl"] body{font-family:Tahoma,Arial,"DM Sans",sans-serif}
 html[dir="rtl"] .nav-shell,html[dir="rtl"] .nav-actions,html[dir="rtl"] .profile-hero,html[dir="rtl"] .profile-tabs,html[dir="rtl"] .profile-about-card,html[dir="rtl"] .profile-stats-card{direction:rtl}
 html[dir="rtl"] .nav-search input{text-align:right}
