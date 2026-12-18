@@ -33,7 +33,7 @@
 ) ?>">Cancel</a><button class="button button-primary">Save changes</button></div></form></section><?php else: ?>
 <article class="question-detail"><?php if ($isModerator && (int) $question["is_hidden"] === 1): ?><p class="moderation-notice">This question is hidden from public feeds.</p><?php endif; ?><div class="detail-meta"><a class="category-pill" href="<?= e(
     url("category", ["slug" => $question["category_slug"]]),
-) ?>"><?= e($question["category_name"]) ?></a><span><?= e(
+) ?>"><?= e($question["category_name"]) ?></a><?php if (!empty($question["community_id"]) && !empty($question["community_name"])): ?><a class="community-pill" href="<?= e(url("community", ["id" => (int) $question["community_id"]])) ?>">✳ <?= e($question["community_name"]) ?></a><?php endif; ?><span><?= e(
     time_ago($question["created_at"]),
 ) ?></span><?php if (
     $question["updated_at"] !== $question["created_at"]

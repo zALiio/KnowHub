@@ -55,4 +55,4 @@ endif; ?>
     mb_strtoupper(mb_substr($c["name"], 0, 1)),
 ) ?></span><span><?= e($c["name"]) ?></span><small><?= (int) $c[
     "question_count"
-] ?></small></a><?php endforeach; ?></div></div><div class="community-note"><span>✧</span><p><b>Made for students.</b> A welcoming space to ask, explain, and grow together.</p></div></aside></section>
+] ?></small></a><?php endforeach; ?></div></div><div class="community-note"><span>✧</span><div><p><b>Made for students.</b> A welcoming space to ask, explain, and grow together.</p><a href="<?= e(url("communities")) ?>">Explore communities</a><a href="<?= e(url("start-community")) ?>">Start community ↗</a></div></div></aside></section>

@@ -10,7 +10,7 @@ final class QuestionRepository
     public static function baseSelect(bool $moderator): string
     {
         $answerVisible = $moderator ? "1=1" : "a.is_hidden=0";
-        return "SELECT q.*,u.full_name,u.username,u.avatar_path,c.name category_name,c.slug category_slug,(SELECT COUNT(*) FROM answers a WHERE a.question_id=q.id AND {$answerVisible}) answer_count,(SELECT COALESCE(SUM(v.vote_value),0) FROM question_votes v WHERE v.question_id=q.id) vote_score";
+        return "SELECT q.*,u.full_name,u.username,u.avatar_path,c.name category_name,c.slug category_slug,cm.name community_name,(SELECT COUNT(*) FROM answers a WHERE a.question_id=q.id AND {$answerVisible}) answer_count,(SELECT COALESCE(SUM(v.vote_value),0) FROM question_votes v WHERE v.question_id=q.id) vote_score";
     }
 
     /** @return array{questions: array, total: int, category: ?array} */
@@ -63,6 +63,16 @@ final class QuestionRepository
             return $this->queryList($baseSelect, $where, $params, $orderBy, $perPage, $offset, $moderator, $category);
         }
 
+        if ($page === "community") {
+            $communityId = (int) ($options["community_id"] ?? 0);
+            if ($communityId < 1) {
+                return ["questions" => [], "total" => 0, "category" => null];
+            }
+            $where[] = "q.community_id=?";
+            $params[] = $communityId;
+            return $this->queryList($baseSelect, $where, $params, $orderBy, $perPage, $offset, $moderator);
+        }
+
         if ($page === "search") {
             $term = trim((string) ($options["term"] ?? ""));
             if ($term === "") {
@@ -97,7 +107,7 @@ final class QuestionRepository
 
         $query = $this->pdo->prepare(
             $baseSelect .
-                " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id" .
+                " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id LEFT JOIN communities cm ON cm.id=q.community_id" .
                 $whereSql .
                 " ORDER BY {$orderBy} LIMIT {$perPage} OFFSET {$offset}",
         );

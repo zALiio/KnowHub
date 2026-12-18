@@ -19,8 +19,8 @@
             <ol>
                 <li>Start Apache and MySQL in XAMPP.</li>
                 <li>For a new database, import <code>database/schema.sql</code>, then <code>database/seed.sql</code>.</li>
-                <li>For a database without the social features, apply <code>database/migrate-social-features.sql</code> once. Then apply <code>database/migrate-community-safety.sql</code> once. These migrations preserve existing content.</li>
-                <li>If social features are already installed, apply only <code>database/migrate-community-safety.sql</code>.</li>
+                <li>For a database without the social features, apply <code>database/migrate-social-features.sql</code> once, followed by <code>database/migrate-community-safety.sql</code>.</li>
+                <li>Then apply <code>database/migrate-communities.sql</code> once. These migrations preserve existing content.</li>
                 <li>Check <code>config/config.php</code> for your database credentials.</li>
             </ol>
             <a class="button button-primary" href="README.md">Open setup guide</a>

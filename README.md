@@ -47,7 +47,7 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 
 ### Upgrade an existing database
 
-If you already have KnowHub data, do not re-import `schema.sql`: it drops and recreates the tables. If social features are not installed yet, import `database/migrate-social-features.sql` once. Then import `database/migrate-community-safety.sql` once to add moderator roles, reporting, hidden-content support, and the Study Lounge category. Both migrations preserve existing content. If the social migration was already applied, run only the community-safety migration.
+If you already have KnowHub data, do not re-import `schema.sql`: it drops and recreates the tables. If social features are not installed yet, import `database/migrate-social-features.sql` once, then `database/migrate-community-safety.sql` once. Finally import `database/migrate-communities.sql` once to add member-created communities and optional community posts. These migrations preserve existing content. If the earlier migrations are already installed, import only the community migration.
 
 To grant moderation access, run `UPDATE users SET role='moderator' WHERE username='your_username';` in phpMyAdmin or the MySQL client. Ask the moderator to sign out and back in to refresh their session. Keep moderator access limited to trusted community maintainers.
 
@@ -81,6 +81,7 @@ All page requests use the small front controller at `index.php`:
 - `?page=question&id=…` — question details, votes, answers, accepted answer, bookmarking, and owner controls.
 - `?page=ask` — create a question.
 - `?page=categories` and `?page=category&slug=…` — topic directory and topic feed.
+- `?page=communities`, `?page=start-community`, and `?page=community&id=…` — discover, create, join, and post within communities.
 - `?page=search&q=…` — search titles, descriptions, categories, and tags.
 - `?page=login` and `?page=register` — authentication.
 - `?page=profile&username=…` and `?page=edit-profile` — student profiles.
@@ -135,7 +136,7 @@ Voting forms keep their normal POST behavior as a fallback. For signed-in users,
 
 ## How KnowHub differs from a general social forum
 
-KnowHub is organized around student learning: questions have a defined subject and tags, answers can be accepted, unanswered questions can be filtered, and votes contribute to an explanation-focused reputation score. The Study Lounge provides a small space for study planning and campus conversation. Reports and the moderator queue help keep posts useful and appropriate. The current project does not provide community creation, direct messages, private groups, or a broad entertainment feed; it is a focused Q&A product rather than a general-purpose social network.
+KnowHub is organized around student learning: questions have a defined subject and tags, answers can be accepted, unanswered questions can be filtered, and votes contribute to an explanation-focused reputation score. Member-created communities give students focused spaces to gather around interests and share questions. The Study Lounge provides a small space for study planning and campus conversation. Reports and the moderator queue help keep posts useful and appropriate. Direct messages and private groups are not currently available; KnowHub remains focused on learning and community Q&A.
 
 ## Suggested team split
 

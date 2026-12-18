@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const arabicLabels = {
-    Discover: "اكتشف", Topics: "المواضيع", Unanswered: "بلا إجابة",
+    Discover: "اكتشف", Topics: "المواضيع", Communities: "المجتمعات", Unanswered: "بلا إجابة",
     "Search questions": "ابحث عن الأسئلة", "Search questions...": "ابحث عن الأسئلة...", "Ask a question": "اطرح سؤالاً",
     "Sign in": "تسجيل الدخول", "Join free": "انضم مجاناً", Notifications: "الإشعارات",
     "My profile": "ملفي الشخصي", "Saved questions": "الأسئلة المحفوظة", "Sign out": "تسجيل الخروج",
@@ -10,6 +10,34 @@ document.addEventListener("DOMContentLoaded", () => {
     Ask: "اسأل", About: "نبذة", Questions: "الأسئلة", Answers: "الإجابات",
     Reputation: "النقاط", Followers: "المتابعون", "Recent answers": "أحدث الإجابات",
     "This student hasn’t added a bio yet.": "لم يضف هذا الطالب نبذة بعد.",
+    "Find your people": "اعثر على مجتمعك", "FIND YOUR PEOPLE": "اعثر على مجتمعك",
+    "Communities for every curiosity.": "مجتمعات لكل ما يثير فضولك.",
+    "Start community.": "أنشئ مجتمعك.",
+    "Join a place to learn together, share projects, and keep conversations focused on what you love.": "انضم إلى مساحة للتعلم معاً ومشاركة المشاريع والنقاش حول ما تحب.",
+    DISCOVER: "اكتشف", "Explore communities": "استكشف المجتمعات", "Start community": "إنشاء مجتمع",
+    "Start community ↗": "إنشاء مجتمع ↗", "Create community": "أنشئ مجتمعاً", "Create community ↗": "أنشئ مجتمعاً ↗",
+    "Community name": "اسم المجتمع", "About this community": "نبذة عن المجتمع", "Related topic": "الموضوع المرتبط",
+    "Post in a community": "انشر في مجتمع", "Post to the main feed": "انشر في الصفحة الرئيسية",
+    "Post to community": "انشر في المجتمع", "＋ Join community": "＋ انضم إلى المجتمع", "Sign in to join": "سجّل الدخول للانضمام",
+    "Open community": "افتح المجتمع", "Latest posts": "أحدث المنشورات", "All communities": "كل المجتمعات",
+    "✓ Joined": "✓ منضم", "Joined community": "انضممت إلى المجتمع", "member": "عضو", "members": "أعضاء", "post": "منشور", "posts": "منشورات",
+    "THE CONVERSATION": "النقاش", "Set the foundation": "ابدأ بتأسيس مجتمعك",
+    "YOUR COMMUNITY, YOUR RULES": "مجتمعك، بطريقتك", "MAKE ROOM FOR GOOD IDEAS": "مساحة للأفكار الجيدة",
+    "Give people with a shared interest a welcoming place to ask, learn, and build something together.": "امنح أصحاب الاهتمام المشترك مساحة مرحبة للسؤال والتعلم والعمل معاً.",
+    "Choose a clear name and tell people what belongs here.": "اختر اسماً واضحاً واشرح ما الذي سيناقش هنا.",
+    "Pick something people can recognize and search for.": "اختر اسماً يسهل تذكره والبحث عنه.",
+    "What will members discuss, share, or learn together?": "ما الذي سيناقشه الأعضاء أو يتشاركونه أو يتعلمونه معاً؟",
+    "Keep it welcoming and specific.": "اجعل الوصف واضحاً ومرحباً بالجميع.",
+    "Choose a topic (optional)": "اختر موضوعاً (اختياري)",
+    "You’ll become the first member and can invite others by sharing your community link.": "ستكون أول عضو ويمكنك دعوة الآخرين بمشاركة رابط المجتمع.",
+    "Your next favorite community starts here.": "قد يبدأ مجتمعك المفضل التالي من هنا.",
+    "Be the first to bring people together around an idea.": "كن أول من يجمع المهتمين حول فكرة واحدة.",
+    "This community may have been removed. Explore other communities to find your people.": "ربما أزيل هذا المجتمع. استكشف مجتمعات أخرى للعثور على مجتمعك.",
+    "Started by": "أنشأه", "Start the first conversation.": "ابدأ أول نقاش.",
+    "Share a thoughtful question and help this community get going.": "شارك سؤالاً مفيداً وساعد المجتمع على الانطلاق.",
+    "Join that community before posting there.": "انضم إلى المجتمع قبل النشر فيه.",
+    "Your community is ready. Invite people to join the conversation.": "مجتمعك جاهز. ادعُ الآخرين للمشاركة في النقاش.",
+    "You joined the community.": "انضممت إلى المجتمع.", "You left the community.": "غادرت المجتمع.",
     "No answers shared yet.": "لا توجد إجابات حتى الآن.", Joined: "انضم في", "Profile not found": "الملف الشخصي غير موجود",
     "We couldn’t find that student profile.": "لم نتمكن من العثور على هذا الملف الشخصي.",
     "Back to KnowHub": "العودة إلى KnowHub", "Explore topics": "استكشف المواضيع",
@@ -100,10 +128,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!translated && language === "ar") {
       const joined = clean.match(/^Joined (.+)$/);
       const count = clean.match(/^(\d+) (posts|answers)$/);
+      const communityCount = clean.match(/^(\d+) communit(?:y|ies)$/);
+      const communityStats = clean.match(/^(\d+) members? · (\d+) posts?$/);
       const page = clean.match(/^Page (\d+) of (\d+)$/);
       const found = clean.match(/^(\d+) found$/);
       if (joined) translated = `تاريخ الانضمام: ${joined[1]}`;
       else if (count) translated = `${count[1]} ${count[2] === "posts" ? "منشور" : "إجابة"}`;
+      else if (communityCount) translated = `${communityCount[1]} ${communityCount[1] === "1" ? "مجتمع" : "مجتمعات"}`;
+      else if (communityStats) translated = `${communityStats[1]} ${communityStats[1] === "1" ? "عضو" : "أعضاء"} · ${communityStats[2]} ${communityStats[2] === "1" ? "منشور" : "منشورات"}`;
       else if (page) translated = `الصفحة ${page[1]} من ${page[2]}`;
       else if (found) translated = `${found[1]} نتيجة`;
     }

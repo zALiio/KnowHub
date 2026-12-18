@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS knowhub CHARACTER SET utf8mb4 COLLATE utf8mb4_unic
 USE knowhub;
 
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS reports, notifications, follows, bookmarks, answer_votes, question_votes, question_tags, tags, answers, questions, categories, users;
+DROP TABLE IF EXISTS reports, notifications, follows, bookmarks, answer_votes, question_votes, question_tags, tags, answers, questions, community_members, communities, categories, users;
 SET FOREIGN_KEY_CHECKS=1;
 
 CREATE TABLE users (
@@ -28,6 +28,30 @@ CREATE TABLE categories (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+CREATE TABLE communities (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  creator_id BIGINT UNSIGNED NOT NULL,
+  category_id BIGINT UNSIGNED NULL,
+  name VARCHAR(80) NOT NULL,
+  description VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_communities_creator FOREIGN KEY(creator_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_communities_category FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE SET NULL,
+  INDEX idx_communities_created (created_at, id)
+) ENGINE=InnoDB;
+
+CREATE TABLE community_members (
+  community_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  role VARCHAR(10) NOT NULL DEFAULT 'member',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(community_id, user_id),
+  CONSTRAINT chk_community_member_role CHECK(role IN ('owner','member')),
+  CONSTRAINT fk_community_members_community FOREIGN KEY(community_id) REFERENCES communities(id) ON DELETE CASCADE,
+  CONSTRAINT fk_community_members_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_community_members_user (user_id, created_at)
+) ENGINE=InnoDB;
+
 CREATE TABLE follows (
   follower_id BIGINT UNSIGNED NOT NULL,
   followed_id BIGINT UNSIGNED NOT NULL,
@@ -43,6 +67,7 @@ CREATE TABLE questions (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id BIGINT UNSIGNED NOT NULL,
   category_id BIGINT UNSIGNED NOT NULL,
+  community_id BIGINT UNSIGNED NULL,
   title VARCHAR(180) NOT NULL,
   body TEXT NOT NULL,
   accepted_answer_id BIGINT UNSIGNED NULL,
@@ -51,8 +76,10 @@ CREATE TABLE questions (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_questions_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_questions_category FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_questions_community FOREIGN KEY(community_id) REFERENCES communities(id) ON DELETE SET NULL,
   INDEX idx_questions_feed (created_at, id),
   INDEX idx_questions_category (category_id, created_at),
+  INDEX idx_questions_community (community_id, created_at),
   FULLTEXT INDEX ft_questions (title, body)
 ) ENGINE=InnoDB;
 

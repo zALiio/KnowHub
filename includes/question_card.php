@@ -28,6 +28,7 @@ $ajaxVoteAttribute = current_user() ? "data-ajax-vote" : "";
   <div class="question-main">
     <div class="card-meta">
       <a class="category-pill" href="<?= e(url("category", ["slug" => $q["category_slug"]])) ?>"><?= e($q["category_name"]) ?></a>
+      <?php if (!empty($q["community_id"]) && !empty($q["community_name"])): ?><a class="community-pill" href="<?= e(url("community", ["id" => (int) $q["community_id"]])) ?>">✳ <?= e($q["community_name"]) ?></a><?php endif; ?>
       <span class="meta-dot">·</span>
       <span><?= e(time_ago($q["created_at"])) ?></span>
       <?php if ($isModerator && (int) ($q["is_hidden"] ?? 0) === 1): ?><span class="report-status status-actioned">Hidden</span><?php endif; ?>

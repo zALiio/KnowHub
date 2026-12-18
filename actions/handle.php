@@ -91,6 +91,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $title = post_string("title", 180);
                 $body = post_string("body", 12000);
                 $category = (int) ($_POST["category_id"] ?? 0);
+                $communityId = max(0, (int) ($_POST["community_id"] ?? 0));
                 if (
                     mb_strlen($title) < 12 ||
                     mb_strlen($body) < 20 ||
@@ -109,10 +110,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     flash("error", "Choose a valid category.");
                     redirect("ask");
                 }
+                if ($communityId > 0) {
+                    $membership = $pdo->prepare("SELECT 1 FROM community_members WHERE community_id=? AND user_id=?");
+                    $membership->execute([$communityId, current_user()["id"]]);
+                    if (!$membership->fetchColumn()) {
+                        flash("error", "Join that community before posting there.");
+                        redirect("community", ["id" => $communityId]);
+                    }
+                }
                 $pdo->beginTransaction();
                 $pdo->prepare(
-                    "INSERT INTO questions(user_id,category_id,title,body) VALUES(?,?,?,?)",
-                )->execute([current_user()["id"], $category, $title, $body]);
+                    "INSERT INTO questions(user_id,category_id,community_id,title,body) VALUES(?,?,?,?,?)",
+                )->execute([current_user()["id"], $category, $communityId ?: null, $title, $body]);
                 $id = (int) $pdo->lastInsertId();
                 sync_tags($id, post_string("tags", 200));
                 $pdo->commit();
@@ -399,6 +408,59 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $pdo->commit();
                 flash("success", $followMessage);
                 redirect("profile", ["username" => $followedUsername]);
+            case "community_create":
+                require_login();
+                $name = post_string("name", 80);
+                $description = post_string("description", 500);
+                $categoryId = max(0, (int) ($_POST["category_id"] ?? 0));
+                if (mb_strlen($name) < 3 || mb_strlen($description) < 20) {
+                    flash("error", "Use a community name of at least 3 characters and a description of at least 20 characters.");
+                    $_SESSION["old"] = $_POST;
+                    redirect("start-community");
+                }
+                if ($categoryId > 0) {
+                    $categoryCheck = $pdo->prepare("SELECT 1 FROM categories WHERE id=?");
+                    $categoryCheck->execute([$categoryId]);
+                    if (!$categoryCheck->fetchColumn()) {
+                        flash("error", "Choose a valid topic or leave it blank.");
+                        redirect("start-community");
+                    }
+                }
+                $pdo->beginTransaction();
+                $pdo->prepare("INSERT INTO communities(creator_id,category_id,name,description) VALUES(?,?,?,?)")
+                    ->execute([current_user()["id"], $categoryId ?: null, $name, $description]);
+                $communityId = (int) $pdo->lastInsertId();
+                $pdo->prepare("INSERT INTO community_members(community_id,user_id,role) VALUES(?,?,'owner')")
+                    ->execute([$communityId, current_user()["id"]]);
+                $pdo->commit();
+                flash("success", "Your community is ready. Invite people to join the conversation.");
+                redirect("community", ["id" => $communityId]);
+            case "community_toggle":
+                require_login();
+                $communityId = (int) ($_POST["community_id"] ?? 0);
+                $communityCheck = $pdo->prepare("SELECT id,creator_id FROM communities WHERE id=?");
+                $communityCheck->execute([$communityId]);
+                $communityRow = $communityCheck->fetch();
+                if (!$communityRow) {
+                    flash("error", "That community is no longer available.");
+                    redirect("communities");
+                }
+                if ((int) $communityRow["creator_id"] === (int) current_user()["id"]) {
+                    flash("info", "You created this community, so you’re already a member.");
+                    redirect("community", ["id" => $communityId]);
+                }
+                $membership = $pdo->prepare("SELECT 1 FROM community_members WHERE community_id=? AND user_id=?");
+                $membership->execute([$communityId, current_user()["id"]]);
+                if ($membership->fetchColumn()) {
+                    $pdo->prepare("DELETE FROM community_members WHERE community_id=? AND user_id=?")
+                        ->execute([$communityId, current_user()["id"]]);
+                    flash("info", "You left the community.");
+                } else {
+                    $pdo->prepare("INSERT IGNORE INTO community_members(community_id,user_id) VALUES(?,?)")
+                        ->execute([$communityId, current_user()["id"]]);
+                    flash("success", "You joined the community.");
+                }
+                redirect("community", ["id" => $communityId]);
             case "notifications_read_all":
                 require_login();
                 $pdo->prepare(

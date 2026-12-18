@@ -9,7 +9,7 @@ $me = current_user();
   <title><?= e($title) ?> · KnowHub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261218-mobile-profile-i18n">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261218-community-hub">
 </head>
 <body>
 <header class="topbar"><div class="nav-shell">
@@ -25,7 +25,7 @@ $me = current_user();
     true,
 )
     ? "active"
-    : "" ?>" href="<?= e(url("categories")) ?>">Topics</a><a class="<?= $page === "home" && $answerFilter === "unanswered" ? "active" : "" ?>" href="<?= e(url("home", ["answers" => "unanswered"])) ?>">Unanswered</a></nav>
+    : "" ?>" href="<?= e(url("categories")) ?>">Topics</a><a class="<?= in_array($page, ["communities", "community", "start-community"], true) ? "active" : "" ?>" href="<?= e(url("communities")) ?>">Communities</a><a class="<?= $page === "home" && $answerFilter === "unanswered" ? "active" : "" ?>" href="<?= e(url("home", ["answers" => "unanswered"])) ?>">Unanswered</a></nav>
   <form class="nav-search" action="index.php" method="get"><input type="hidden" name="page" value="search"><label class="sr-only" for="nav-q">Search questions</label><span class="search-icon" aria-hidden="true">⌕</span><input id="nav-q" name="q" type="search" placeholder="Search questions..." value="<?= $page ===
   "search"
       ? e($_GET["q"] ?? "")

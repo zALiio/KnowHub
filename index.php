@@ -12,6 +12,9 @@ $allowedPages = [
     "login",
     "register",
     "categories",
+    "communities",
+    "community",
+    "start-community",
     "category",
     "search",
     "profile",
@@ -34,6 +37,9 @@ try {
     $pdo->query("SELECT id FROM reports LIMIT 0");
     $pdo->query("SELECT role FROM users LIMIT 0");
     $pdo->query("SELECT is_hidden FROM questions LIMIT 0");
+    $pdo->query("SELECT community_id FROM questions LIMIT 0");
+    $pdo->query("SELECT id FROM communities LIMIT 0");
+    $pdo->query("SELECT community_id FROM community_members LIMIT 0");
 } catch (Throwable) {
     http_response_code(503);
     require __DIR__ . "/pages/setup.php";
@@ -70,6 +76,8 @@ $term = trim((string) ($_GET["q"] ?? ""));
 $slug = (string) ($_GET["slug"] ?? "");
 if ($page === "category") {
     $paginationParams = ["slug" => $slug, "sort" => $sort];
+} elseif ($page === "community") {
+    $paginationParams = ["id" => (int) ($_GET["id"] ?? 0), "sort" => $sort];
 } elseif ($page === "search") {
     $paginationParams = ["q" => $term, "sort" => $sort];
 }
@@ -80,6 +88,7 @@ $listing = (new QuestionRepository($pdo))->listPage($page, [
     "answers" => $answerFilter,
     "user_id" => current_user()["id"] ?? null,
     "slug" => $slug,
+    "community_id" => (int) ($_GET["id"] ?? 0),
     "term" => $term,
     "page_number" => $pageNum,
     "per_page" => $perPage,
@@ -101,7 +110,7 @@ $contentFile = __DIR__ . "/pages/" . $page . ".php";
 if ($page === "question") {
     $s = $pdo->prepare(
         $baseSelect .
-            ",qv.vote_value my_vote FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id LEFT JOIN question_votes qv ON qv.question_id=q.id AND qv.user_id=? WHERE q.id=? AND (q.is_hidden=0 OR ?=1)",
+            ",qv.vote_value my_vote FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id LEFT JOIN communities cm ON cm.id=q.community_id LEFT JOIN question_votes qv ON qv.question_id=q.id AND qv.user_id=? WHERE q.id=? AND (q.is_hidden=0 OR ?=1)",
     );
     $s->execute([current_user()["id"] ?? 0, (int) ($_GET["id"] ?? 0), $isModerator ? 1 : 0]);
     $question = $s->fetch();
@@ -159,7 +168,7 @@ if ($page === "profile") {
         }
         $s = $pdo->prepare(
             $baseSelect .
-                " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id WHERE q.user_id=? AND (q.is_hidden=0 OR " . ($isModerator ? "1" : "0") . ") ORDER BY q.created_at DESC LIMIT 6",
+                " FROM questions q JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id LEFT JOIN communities cm ON cm.id=q.community_id WHERE q.user_id=? AND (q.is_hidden=0 OR " . ($isModerator ? "1" : "0") . ") ORDER BY q.created_at DESC LIMIT 6",
         );
         $s->execute([$profile["id"]]);
         $profileQuestions = $s->fetchAll();
@@ -171,6 +180,33 @@ if ($page === "profile") {
     } else {
         $title = "Profile not found";
         http_response_code(404);
+    }
+}
+if ($page === "communities") {
+    $memberSelect = current_user()
+        ? ",(SELECT COUNT(*) FROM community_members mine WHERE mine.community_id=cm.id AND mine.user_id=" . (int) current_user()["id"] . ") is_member"
+        : ",0 is_member";
+    $communities = $pdo->query(
+        "SELECT cm.*,u.username creator_username,u.full_name creator_name,c.name category_name,(SELECT COUNT(*) FROM community_members m WHERE m.community_id=cm.id) member_count,(SELECT COUNT(*) FROM questions q WHERE q.community_id=cm.id AND q.is_hidden=0) question_count" . $memberSelect .
+        " FROM communities cm JOIN users u ON u.id=cm.creator_id LEFT JOIN categories c ON c.id=cm.category_id ORDER BY member_count DESC,cm.created_at DESC",
+    )->fetchAll();
+    $title = "Communities";
+}
+if ($page === "community") {
+    $memberSelect = current_user()
+        ? ",(SELECT COUNT(*) FROM community_members mine WHERE mine.community_id=cm.id AND mine.user_id=" . (int) current_user()["id"] . ") is_member"
+        : ",0 is_member";
+    $s = $pdo->prepare(
+        "SELECT cm.*,u.full_name creator_name,u.username creator_username,c.name category_name,(SELECT COUNT(*) FROM community_members m WHERE m.community_id=cm.id) member_count" . $memberSelect .
+        " FROM communities cm JOIN users u ON u.id=cm.creator_id LEFT JOIN categories c ON c.id=cm.category_id WHERE cm.id=?",
+    );
+    $s->execute([(int) ($_GET["id"] ?? 0)]);
+    $community = $s->fetch();
+    if (!$community) {
+        http_response_code(404);
+        $title = "Community not found";
+    } else {
+        $title = $community["name"];
     }
 }
 if ($page === "ask") {
@@ -188,15 +224,27 @@ if ($page === "categories") {
 if ($page === "edit-profile") {
     $title = "Edit your profile";
 }
-if (in_array($page, ["ask", "edit-profile"], true)) {
+if (in_array($page, ["ask", "edit-profile", "start-community"], true)) {
     require_login();
+}
+if ($page === "ask") {
+    $s = $pdo->prepare("SELECT c.id,c.name FROM communities c JOIN community_members m ON m.community_id=c.id WHERE m.user_id=? ORDER BY c.name");
+    $s->execute([current_user()["id"]]);
+    $joinedCommunities = $s->fetchAll();
+    $selectedCommunityId = (int) ($_GET["community_id"] ?? 0);
+    if (!array_filter($joinedCommunities, fn($item) => (int) $item["id"] === $selectedCommunityId)) {
+        $selectedCommunityId = 0;
+    }
+}
+if ($page === "start-community") {
+    $title = "Start community";
 }
 if ($page === "bookmarks") {
     $title = "Saved questions";
     require_login();
     $s = $pdo->prepare(
         $baseSelect .
-        " FROM bookmarks b JOIN questions q ON q.id=b.question_id JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id WHERE b.user_id=? AND (q.is_hidden=0 OR " . ($isModerator ? "1" : "0") . ") ORDER BY b.created_at DESC",
+        " FROM bookmarks b JOIN questions q ON q.id=b.question_id JOIN users u ON u.id=q.user_id JOIN categories c ON c.id=q.category_id LEFT JOIN communities cm ON cm.id=q.community_id WHERE b.user_id=? AND (q.is_hidden=0 OR " . ($isModerator ? "1" : "0") . ") ORDER BY b.created_at DESC",
     );
     $s->execute([current_user()["id"]]);
     $questions = $s->fetchAll();

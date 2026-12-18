@@ -28,7 +28,14 @@ function require_login(): void
             "type" => "info",
             "message" => "Sign in to continue.",
         ];
-        redirect("login", ["return" => $_SERVER["REQUEST_URI"] ?? url()]);
+        $requestedPage = $_GET["page"] ?? "home";
+        $returnPage = is_string($requestedPage) ? $requestedPage : "home";
+        if (!preg_match('/^[a-z-]+$/', $returnPage)) {
+            $returnPage = "home";
+        }
+        $returnParams = $_GET;
+        unset($returnParams["page"]);
+        redirect("login", ["return" => url($returnPage, $returnParams)]);
     }
 }
 function require_moderator(): void
