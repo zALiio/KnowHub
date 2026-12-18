@@ -9,7 +9,7 @@ $me = current_user();
   <title><?= e($title) ?> · KnowHub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261218-follow-responsive">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261218-mobile-profile-i18n">
 </head>
 <body>
 <header class="topbar"><div class="nav-shell">
@@ -30,13 +30,16 @@ $me = current_user();
   "search"
       ? e($_GET["q"] ?? "")
       : "" ?>"><kbd>⌘ K</kbd></form>
-  <div class="nav-actions"><?php if ($me): ?><a class="notification-link" href="<?= e(
-      url("notifications"),
-  ) ?>" aria-label="Notifications<?= $unreadNotifications ? ", {$unreadNotifications} unread" : "" ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg><?php if (
-      $unreadNotifications
-  ): ?><small><?= $unreadNotifications > 9 ? "9+" : $unreadNotifications ?></small><?php endif; ?></a><?php endif; ?><a class="button button-primary button-ask" href="<?= e(
+  <?php $notificationHref = $me
+      ? url("notifications")
+      : url("login", ["return" => url("notifications")]); ?>
+  <div class="nav-actions"><a class="notification-link" href="<?= e(
+      $notificationHref,
+  ) ?>" aria-label="Notifications<?= $me && $unreadNotifications ? ", {$unreadNotifications} unread" : "" ?>" title="Notifications"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg><?php if (
+      $me && $unreadNotifications
+  ): ?><small><?= $unreadNotifications > 9 ? "9+" : $unreadNotifications ?></small><?php endif; ?></a><a class="button button-primary button-ask" href="<?= e(
       url("ask"),
-  ) ?>"><span>＋</span> Ask a question</a>
+  ) ?>"><span>＋</span><span class="button-label">Ask a question</span></a>
   <?php if (
       $me
   ): ?><div class="user-menu"><button class="nav-avatar" type="button" aria-label="Open account menu" aria-expanded="false" data-user-toggle><?= avatar_markup(
@@ -52,7 +55,7 @@ $me = current_user();
     url("login"),
 ) ?>">Sign in</a><a class="button button-quiet" href="<?= e(
     url("register"),
-) ?>">Join free</a><?php endif; ?></div>
+) ?>"><span class="join-label">Join free</span></a><?php endif; ?><button class="language-toggle" type="button" data-language-toggle aria-label="Switch to Arabic" title="العربية">عربي</button></div>
 </div></header>
 <main class="page-shell">
 <?php if ($flash): ?><div class="alert alert-<?= e(

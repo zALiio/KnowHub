@@ -1,4 +1,153 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const arabicLabels = {
+    Discover: "اكتشف", Topics: "المواضيع", Unanswered: "بلا إجابة",
+    "Search questions": "ابحث عن الأسئلة", "Search questions...": "ابحث عن الأسئلة...", "Ask a question": "اطرح سؤالاً",
+    "Sign in": "تسجيل الدخول", "Join free": "انضم مجاناً", Notifications: "الإشعارات",
+    "My profile": "ملفي الشخصي", "Saved questions": "الأسئلة المحفوظة", "Sign out": "تسجيل الخروج",
+    "KNOWHUB MEMBER": "عضو في KnowHub", "Edit profile": "تعديل الملف الشخصي",
+    "Sign in to follow": "سجّل الدخول للمتابعة", "＋ Sign in to follow": "＋ سجّل الدخول للمتابعة",
+    Following: "تتابعه", "✓ Following": "✓ يتابع", Follow: "متابعة", "＋ Follow": "＋ متابعة",
+    Ask: "اسأل", About: "نبذة", Questions: "الأسئلة", Answers: "الإجابات",
+    Reputation: "النقاط", Followers: "المتابعون", "Recent answers": "أحدث الإجابات",
+    "This student hasn’t added a bio yet.": "لم يضف هذا الطالب نبذة بعد.",
+    "No answers shared yet.": "لا توجد إجابات حتى الآن.", Joined: "انضم في", "Profile not found": "الملف الشخصي غير موجود",
+    "We couldn’t find that student profile.": "لم نتمكن من العثور على هذا الملف الشخصي.",
+    "Back to KnowHub": "العودة إلى KnowHub", "Explore topics": "استكشف المواضيع",
+    "COMMUNITY FEED": "منشورات المجتمع", "Questions worth exploring": "أسئلة تستحق الاستكشاف",
+    Latest: "الأحدث", Popular: "الأكثر شيوعاً", "Most answered": "الأكثر إجابة",
+    "All topics": "كل المواضيع", Answers: "الإجابات", "Any status": "أي حالة",
+    Filter: "تصفية", Clear: "مسح", Reputation: "النقاط", "Answer status": "حالة الإجابة",
+    "Good questions build": "الأسئلة الجيدة تبني", "great understanding.": "فهماً أعمق.",
+    "THE STUDENT KNOWLEDGE COMMUNITY": "مجتمع المعرفة الطلابي",
+    "A space for curious CS and AI students to learn from each other, one thoughtful answer at a time.": "مساحة لطلاب الحاسوب والذكاء الاصطناعي ليتعلموا من بعضهم، إجابة مفيدة في كل مرة.",
+    "Ask your first question": "اطرح أول سؤال", "Explore topics": "استكشف المواضيع", "Explore topics →": "استكشف المواضيع ←",
+    "Ask your first question ↗": "اطرح أول سؤال ↗", "＋ Ask question": "＋ اطرح سؤالاً",
+    "A BETTER WAY TO LEARN": "طريقة أفضل للتعلم", "Learn out loud.": "تعلّم بصوت عالٍ.",
+    "Curiosity, shared.": "فضول نتشاركه.", "Better answers start here": "الإجابات الأفضل تبدأ هنا",
+    "Find your topic": "اعثر على موضوعك", "Made for students.": "صُمم للطلاب.",
+    "A welcoming space to ask, explain, and grow together.": "مساحة مرحبة للسؤال والشرح والنمو معاً.",
+    "Good to see you.": "سعداء بعودتك.", "WELCOME BACK": "أهلاً بعودتك",
+    "Sign in to pick up where you left off.": "سجّل الدخول لمتابعة ما بدأت.",
+    "Email or username": "البريد الإلكتروني أو اسم المستخدم", Password: "كلمة المرور",
+    "Create an account": "إنشاء حساب", "New to KnowHub?": "جديد في KnowHub؟",
+    "Explore": "استكشف", Community: "المجتمع", "More information": "معلومات إضافية",
+    "Good questions deserve great answers. Find your people, share what you know, and figure it out together.": "الأسئلة الجيدة تستحق إجابات مميزة. اعثر على مجتمعك وشارك معرفتك وتعلموا معاً.",
+    "Drop into the feed and leave a little smarter than you arrived.": "تصفح المنشورات وغادر بمعرفة أكبر.",
+    "Built for curious minds": "صُنع للعقول الفضولية", "Back to top ↑": "العودة للأعلى ↑",
+    "Join KnowHub": "انضم إلى KnowHub", "Ask the community": "اسأل المجتمع",
+    "Help center": "مركز المساعدة", "Contact us": "تواصل معنا", "Guidelines & help": "الإرشادات والمساعدة",
+    "Curiosity looks good on you.": "الفضول يليق بك.", "Explore the feed": "استكشف المنشورات",
+    "Start a conversation": "ابدأ نقاشاً", "Browse topics": "تصفح المواضيع",
+    "No questions from": "لا توجد أسئلة من", "Share": "مشاركة", "ANSWERED": "تمت الإجابة",
+    "YOUR READING LIST": "قائمة قراءتك", "Saved questions": "الأسئلة المحفوظة",
+    "Keep thoughtful questions close and come back when you have time to explore.": "احتفظ بالأسئلة المهمة وعد إليها عندما يتاح لك وقت للاستكشاف.",
+    "Your saved list is empty": "قائمتك المحفوظة فارغة", "Save questions that you want to read again.": "احفظ الأسئلة التي تريد قراءتها لاحقاً.",
+    "FOLLOW YOUR CURIOSITY": "اتبع فضولك", "Find your people, discover a new idea, or ask the question you’ve been thinking about.": "اعثر على مجتمعك واكتشف فكرة جديدة أو اطرح السؤال الذي يشغلك.",
+    "SHARE WHAT YOU’RE WONDERING": "شارك ما يدور في ذهنك", "A thoughtful question is the start of a great conversation.": "السؤال المدروس بداية نقاش رائع.",
+    "Question title": "عنوان السؤال", Details: "التفاصيل", Topic: "الموضوع", Tags: "الوسوم", Optional: "اختياري", Cancel: "إلغاء", "Publish question": "انشر السؤال",
+    "Profile photo": "الصورة الشخصية", "Full name": "الاسم الكامل", "About you": "نبذة عنك", "Save profile": "احفظ الملف الشخصي",
+    "YOUR COMMUNITY": "مجتمعك", "Updates on the questions, answers, and students you care about.": "تحديثات عن الأسئلة والإجابات والطلاب الذين تتابعهم.",
+    "Mark all as read": "تحديد الكل كمقروء", "You’re all caught up": "اطلعت على كل جديد",
+    "When someone follows you, answers your question, or votes on your post, you’ll see it here.": "ستظهر هنا إشعارات المتابعة والإجابات والتصويت على منشوراتك.",
+    "Algorithms and Data Structures": "الخوارزميات وهياكل البيانات", "Artificial Intelligence": "الذكاء الاصطناعي",
+    "Computer Networks": "شبكات الحاسوب", Cybersecurity: "الأمن السيبراني", "Data Science": "علم البيانات",
+    "Database Systems": "قواعد البيانات", "Machine Learning": "تعلم الآلة", "Web Development": "تطوير الويب",
+    Python: "بايثون", Hidden: "مخفي", "Upvote": "تصويت إيجابي", Downvote: "تصويت سلبي",
+    "Share": "مشاركة", Answered: "تمت الإجابة", "Page": "الصفحة", "Older": "الأقدم", "Newer": "الأحدث",
+    "Ask what you’re curious about. Share what you’ve figured out. Your next “aha” might be one conversation away.": "اسأل عمّا يثير فضولك وشارك ما تعلمته. قد تبدأ فكرتك الجديدة من نقاش واحد.",
+    "Unanswered questions": "أسئلة بلا إجابة", Contact: "تواصل", "Study Lounge": "مساحة الدراسة",
+    "See all": "عرض الكل", "Find a post": "اعثر على منشور", "Go to sign in": "انتقل لتسجيل الدخول",
+    "Contact us on GitHub": "تواصل معنا على GitHub", "KNOWHUB FIELD GUIDE": "دليل KnowHub",
+    "Good question.": "سؤال رائع.", "Quick answers for getting the most out of your community.": "إجابات سريعة للاستفادة من مجتمعك.",
+    "How do I ask a great question?": "كيف أطرح سؤالاً جيداً؟", "How do votes work?": "كيف يعمل التصويت؟",
+    "Can I save a question?": "هل يمكنني حفظ سؤال؟", "STILL STUCK?": "ما زلت محتاراً؟",
+    "Search KnowHub": "ابحث في KnowHub", "Every good community": "كل مجتمع رائع",
+    "has a human side.": "له جانب إنساني.", "Need a hand? Pick the path that gets your message to the right people.": "تحتاج مساعدة؟ اختر الطريقة التي توصلك إلى الشخص المناسب.",
+    "ACCOUNT & PROFILE": "الحساب والملف الشخصي", "QUESTIONS & FEEDBACK": "الأسئلة والملاحظات",
+    "POSTS & COMMUNITY SAFETY": "المنشورات وسلامة المجتمع", "Questions in this topic": "أسئلة هذا الموضوع",
+    "No questions here yet": "لا توجد أسئلة هنا بعد", "Ask the first question": "اطرح أول سؤال",
+    "Your question": "سؤالك", "Edit question": "تعديل السؤال", "Save changes": "حفظ التغييرات",
+    "Save question": "احفظ السؤال", "Helpful ideas live here": "تجد هنا أفكاراً مفيدة",
+    "Accepted answer": "الإجابة المقبولة", "COMMUNITY ANSWER": "إجابة المجتمع",
+    "Your Following feed is quiet": "منشورات من تتابعهم قليلة الآن",
+    "The feed is ready for its first question": "المجتمع جاهز لأول سؤال",
+    "Start a conversation and help your community learn.": "ابدأ نقاشاً وساعد مجتمعك على التعلم.",
+    "Needs an answer": "تحتاج إجابة", "Has answers": "لها إجابات",
+    "Tell us what you’re working on": "أخبرنا بما تعمل عليه", "Create my account": "أنشئ حسابي",
+    "Already a member?": "لديك حساب بالفعل؟", "Your seat is waiting.": "مكانك بانتظارك.",
+    "A COMMUNITY FOR CURIOUS MINDS": "مجتمع للعقول الفضولية", "Learn more": "تعلّم أكثر",
+    "Who should we call you?": "بماذا نناديك؟", "Email address": "البريد الإلكتروني",
+    "Confirm password": "تأكيد كلمة المرور", "Show": "إظهار", "Hide": "إخفاء",
+    "Find an answer": "اعثر على إجابة", "or ask a better question.": "أو اطرح سؤالاً أفضل.",
+    "Try another phrase or browse a topic to explore related questions.": "جرّب عبارة أخرى أو تصفح موضوعاً للعثور على أسئلة مشابهة.",
+    "No matches yet": "لا توجد نتائج بعد", "Search": "بحث", "Results for": "نتائج البحث عن",
+    "All clear": "كل شيء على ما يرام", "Moderation queue": "قائمة مراجعة المحتوى",
+    "Mark all as read": "تحديد الكل كمقروء", "Back to the feed": "العودة للمنشورات",
+    "Go to the feed": "اذهب إلى المنشورات", "Let’s find your way back": "لنعد بك إلى المكان الصحيح",
+    "Your profile": "ملفك الشخصي", "Search in content": "ابحث في المحتوى",
+    "Questions and answers": "الأسئلة والإجابات", "Follow your curiosity": "اتبع فضولك",
+    "This student": "هذا الطالب", "Your vote could not be saved.": "تعذر حفظ تصويتك.",
+  };
+  const englishLabels = Object.fromEntries(Object.entries(arabicLabels).map(([english, arabic]) => [arabic, english]));
+  const languageButton = document.querySelector("[data-language-toggle]");
+  const originalTextNodes = new WeakMap();
+  const originalAttributes = new WeakMap();
+  const englishTitle = document.title;
+  const translate = (value, language) => {
+    const dict = language === "ar" ? arabicLabels : englishLabels;
+    const clean = value.trim();
+    let translated = dict[clean];
+    if (!translated && language === "ar") {
+      const joined = clean.match(/^Joined (.+)$/);
+      const count = clean.match(/^(\d+) (posts|answers)$/);
+      const page = clean.match(/^Page (\d+) of (\d+)$/);
+      const found = clean.match(/^(\d+) found$/);
+      if (joined) translated = `تاريخ الانضمام: ${joined[1]}`;
+      else if (count) translated = `${count[1]} ${count[2] === "posts" ? "منشور" : "إجابة"}`;
+      else if (page) translated = `الصفحة ${page[1]} من ${page[2]}`;
+      else if (found) translated = `${found[1]} نتيجة`;
+    }
+    return translated ? value.replace(clean, translated) : value;
+  };
+  const applyLanguage = (language) => {
+    const isArabic = language === "ar";
+    document.documentElement.lang = isArabic ? "ar" : "en";
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let textNode;
+    while ((textNode = walker.nextNode())) {
+      if (!textNode.parentElement.closest("script,style,[data-no-translate]")) {
+        if (!originalTextNodes.has(textNode)) originalTextNodes.set(textNode, textNode.nodeValue);
+        textNode.nodeValue = translate(originalTextNodes.get(textNode), language);
+      }
+    }
+    document.querySelectorAll("[placeholder]").forEach((element) => {
+      const original = originalAttributes.get(element) || {};
+      if (!original.placeholder) original.placeholder = element.placeholder;
+      originalAttributes.set(element, original);
+      element.placeholder = translate(original.placeholder, language);
+    });
+    document.querySelectorAll("[aria-label]").forEach((element) => {
+      const original = originalAttributes.get(element) || {};
+      if (!original.ariaLabel) original.ariaLabel = element.getAttribute("aria-label");
+      originalAttributes.set(element, original);
+      element.setAttribute("aria-label", translate(original.ariaLabel, language));
+    });
+    document.title = translate(englishTitle, language);
+    if (languageButton) {
+      languageButton.textContent = isArabic ? "EN" : "عربي";
+      languageButton.title = isArabic ? "English" : "العربية";
+      languageButton.setAttribute("aria-label", isArabic ? "Switch to English" : "التبديل إلى العربية");
+    }
+  };
+  let language = localStorage.getItem("knowhub-language") === "ar" ? "ar" : "en";
+  applyLanguage(language);
+  languageButton?.addEventListener("click", () => {
+    language = language === "ar" ? "en" : "ar";
+    localStorage.setItem("knowhub-language", language);
+    applyLanguage(language);
+  });
+
   document.querySelectorAll("img[data-avatar-fallback]").forEach((image) => {
     const showInitials = () => {
       if (!image.isConnected) return;

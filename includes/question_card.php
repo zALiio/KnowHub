@@ -33,8 +33,8 @@ $ajaxVoteAttribute = current_user() ? "data-ajax-vote" : "";
       <?php if ($isModerator && (int) ($q["is_hidden"] ?? 0) === 1): ?><span class="report-status status-actioned">Hidden</span><?php endif; ?>
       <?php if ((int) $q["answer_count"] > 0): ?><span class="answered-label">✓ Answered</span><?php endif; ?>
     </div>
-    <h3><a href="<?= e(url("question", ["id" => $q["id"]])) ?>"><?= e($q["title"]) ?></a></h3>
-    <p class="question-excerpt"><?= e(excerpt($q["body"])) ?></p>
+    <h3 dir="auto"><a href="<?= e(url("question", ["id" => $q["id"]])) ?>"><?= e($q["title"]) ?></a></h3>
+    <p class="question-excerpt" dir="auto"><?= e(excerpt($q["body"])) ?></p>
     <?php $cardTags = question_tags((int) $q["id"]); if ($cardTags): ?>
       <div class="tag-row">
         <?php foreach (array_slice($cardTags, 0, 3) as $tag): ?><span class="tag">#<?= e($tag["name"]) ?></span><?php endforeach; ?>

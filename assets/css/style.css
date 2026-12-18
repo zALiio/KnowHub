@@ -2074,6 +2074,31 @@ h3 {
   gap: 26px;
   padding-top: 29px;
 }
+.profile-actions { display:flex; align-items:center; gap:9px; margin-left:auto; }
+.profile-message { min-height:36px; padding:0 15px; font-size:11px; }
+.profile-tabs { display:flex; gap:28px; overflow-x:auto; border-bottom:1px solid var(--line); scrollbar-width:thin; }
+.profile-tabs a { display:flex; flex:0 0 auto; align-items:center; gap:8px; min-height:53px; border-bottom:2px solid transparent; color:#9ba6c1; font-size:12px; font-weight:700; }
+.profile-tabs a.selected,.profile-tabs a:hover { border-color:var(--lime); color:#e8edff; }
+.profile-tabs a span { color:#7f8ba9; font-size:10px; }
+.profile-quora-layout { grid-template-columns:minmax(220px, 290px) minmax(0, 1fr); align-items:start; gap:24px; padding-top:22px; }
+.profile-sidebar,.profile-main { min-width:0; }
+.profile-sidebar { display:grid; gap:13px; }
+.profile-about-card,.profile-stats-card { padding:18px; border:1px solid var(--line); border-radius:15px; background:#141a2e; box-shadow:0 12px 34px rgba(0,0,0,.16); }
+.profile-about-card h2 { margin-bottom:10px; color:#e8edff; font-size:15px; }
+.profile-about-card p { margin-bottom:12px; color:#aab4cd; font-size:12px; line-height:1.7; }
+.profile-joined { display:flex; align-items:center; gap:8px; padding-top:11px; border-top:1px solid var(--line); color:#9ba6c1; font-size:11px; }
+.profile-joined span { color:var(--lime); }
+.profile-stats-card { display:grid; grid-template-columns:1fr 1fr; gap:0; padding:8px 16px; }
+.profile-stats-card div { display:flex; flex-direction:column; gap:1px; padding:10px 0; border-bottom:1px solid var(--line); }
+.profile-stats-card div:nth-last-child(-n+2) { border-bottom:0; }
+.profile-stats-card strong { color:#e8edff; font-family:Manrope,sans-serif; font-size:17px; }
+.profile-stats-card span { color:#9ba6c1; font-size:10px; }
+.profile-section { scroll-margin-top:100px; margin-bottom:17px; }
+.profile-section > .section-heading { display:flex; align-items:center; justify-content:space-between; }
+.profile-section > .section-heading > span { color:#8c99b6; font-size:10px; }
+.language-toggle { display:inline-flex; flex:0 0 auto; min-width:42px; min-height:36px; align-items:center; justify-content:center; padding:0 9px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.045); color:#dce4ff; font-size:11px; font-weight:800; }
+.language-toggle:hover { border-color:rgba(130,153,255,.5); background:#202943; }
+.profile-answers.profile-section { padding:16px; }
 .profile-content .section-heading h2 {
   font-size: 17px;
 }
@@ -2981,6 +3006,59 @@ input::placeholder,textarea::placeholder { color:#74809f; }
 @media(prefers-reduced-motion:reduce){.reveal-on-scroll{opacity:1;transform:none}.hero-art .bubble-main,.hero-art .bubble-ai,.hero-art .bubble-py,.hero-art .float-card,.footer-spark{animation:none}}
 
 @media(max-width:760px){.profile-hero{flex-wrap:wrap}.profile-info{min-width:0}.profile-follow,.profile-signin{margin-left:auto}}
+
+/* Compact, two-row mobile navigation keeps search and notifications in reach. */
+@media(max-width:760px){
+  .topbar{height:auto;min-height:66px}
+  .nav-shell{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 42px;grid-template-areas:"brand menu" "search search" "actions actions";gap:9px 10px;height:auto;padding:10px 14px}
+  .brand{grid-area:brand;min-width:0}
+  .mobile-menu{grid-area:menu;margin:0}
+  .nav-links{top:100%;left:0;right:0;z-index:21;width:100%;flex-direction:column;align-items:stretch;gap:0;padding:8px 15px 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:#10172b;box-shadow:0 16px 24px rgba(0,0,0,.25)}
+  .nav-links.nav-open{display:flex;gap:0}
+  .nav-links a{height:auto;min-height:42px;padding:0 5px}
+  .nav-search{grid-area:search;display:flex;width:100%;max-width:none;height:42px;margin:0;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:#10172b;justify-content:flex-start}
+  .nav-search input{display:block;min-width:0;font-size:13px}
+  .nav-search kbd{display:none}
+  .nav-search:focus-within{position:static;left:auto;right:auto;width:100%;padding:0 11px}
+  .nav-actions{grid-area:actions;display:flex;width:100%;min-width:0;justify-content:flex-end;gap:8px;margin:0}
+  .nav-actions>*{flex:0 0 auto}
+  .notification-link{width:38px;height:38px}
+  .button-ask{min-height:38px;padding:0 11px;font-size:11px}
+  .button-quiet{min-height:38px;padding:0 11px;font-size:10px}
+  .language-toggle{min-height:38px}
+  .profile-quora-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .profile-main{order:1}
+  .profile-sidebar{order:2;grid-template-columns:1fr 1fr;align-items:start}
+  .profile-about-card,.profile-stats-card{padding:14px}
+  .profile-tabs{gap:22px}
+  .profile-info{flex:1 1 calc(100% - 100px);min-width:0;align-self:center}
+  .profile-actions{flex:0 0 100%;justify-content:flex-start;flex-wrap:wrap;gap:7px;margin-left:0}
+}
+@media(max-width:420px){
+  .nav-shell{padding-inline:11px;gap:8px}
+  .brand{font-size:16px}
+  .nav-actions{gap:6px}
+  .button-ask{padding-inline:9px;font-size:10px}
+  .button-quiet{padding-inline:9px;font-size:10px}
+  .profile-sidebar{grid-template-columns:1fr}
+  .profile-tabs{gap:17px}
+  .profile-tabs a{font-size:11px}
+}
+@media(max-width:600px){
+  .feed-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;overflow:visible;align-items:end;gap:8px;padding-bottom:10px}
+  .feed-filters label{min-width:0;flex-direction:column;align-items:stretch;gap:4px;font-size:10px}
+  .feed-filters select{width:100%;max-width:none;min-width:0;padding:7px 24px 7px 9px;font-size:11px}
+  .feed-filters .button{grid-column:2;grid-row:2;justify-self:end;min-width:92px}
+  .feed-filters .clear-filters{grid-column:1;grid-row:2;align-self:center}
+}
+html[dir="rtl"] body{font-family:Tahoma,Arial,"DM Sans",sans-serif}
+html[dir="rtl"] .nav-shell,html[dir="rtl"] .nav-actions,html[dir="rtl"] .profile-hero,html[dir="rtl"] .profile-tabs,html[dir="rtl"] .profile-about-card,html[dir="rtl"] .profile-stats-card{direction:rtl}
+html[dir="rtl"] .nav-search input{text-align:right}
+html[dir="rtl"] .question-card{overflow:hidden}
+html[dir="rtl"] .profile-actions{margin-left:0;margin-right:auto}
+html[dir="rtl"] .profile-follow,html[dir="rtl"] .profile-signin{margin-left:0;margin-right:auto}
+html[dir="rtl"] .notification-link small{right:auto;left:-3px}
+@media(max-width:760px){html[dir="rtl"] .profile-actions{margin-right:0}}
 
 /* Ambient motion: purposeful, lightweight cues throughout the community. */
 body{background-size:140% 140%;animation:ambient-shift 24s ease-in-out infinite alternate}
