@@ -2951,3 +2951,33 @@ input::placeholder,textarea::placeholder { color:#74809f; }
 @media(max-width:760px){.hero-row{min-height:350px;padding:35px 23px}.hero-row h1{font-size:clamp(2.3rem,8vw,3.4rem)}.content-grid{padding-top:32px}.footer-main{grid-template-columns:1fr 1fr;padding:40px 22px 32px}.footer-about,.footer-newsletter{grid-column:1/-1}.footer-bottom{padding:17px 22px}.footer-legal{width:100%;justify-content:flex-start;flex-wrap:wrap;margin-left:0}.support-banner{align-items:flex-start;flex-direction:column}.support-intro{padding-top:44px}}
 @media(max-width:480px){.hero-row{margin-top:10px;min-height:360px;padding:31px 18px;border-radius:22px}.hero-art{right:-105px;opacity:.28}.hero-actions{flex-wrap:wrap}.question-card{padding:16px 13px}.card-footer{flex-wrap:wrap;gap:8px}.footer-main{gap:27px 18px}.footer-newsletter{padding:19px}.footer-bottom{gap:10px}.footer-bottom>span:nth-child(2){margin-left:auto}.footer-legal{gap:15px}.support-layout,.contact-grid{grid-template-columns:1fr}.support-card,.contact-card{padding:22px}.support-banner{padding:22px}}
 @media(prefers-reduced-motion:reduce){.reveal-on-scroll{opacity:1;transform:none}.hero-art .bubble-main,.hero-art .bubble-ai,.hero-art .bubble-py,.hero-art .float-card,.footer-spark{animation:none}}
+
+/* Ambient motion: purposeful, lightweight cues throughout the community. */
+body{background-size:140% 140%;animation:ambient-shift 24s ease-in-out infinite alternate}
+.hero-row{isolation:isolate}
+.hero-row:after{content:"";position:absolute;z-index:-1;inset:-50% auto -50% -35%;width:30%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(133,155,255,.07),transparent);animation:hero-sheen 12s ease-in-out infinite}
+.hero-art .orbit-one{animation:orbit-turn 28s linear infinite}
+.hero-art .orbit-two{animation:orbit-turn 36s linear infinite reverse}
+.hero-art .bubble-db{animation:glow-drift 6.2s ease-in-out infinite .9s}
+.hero-art .bubble-main{animation:glow-drift 5.5s ease-in-out infinite,soft-glow 4s ease-in-out infinite}
+.eyebrow-dot{animation:signal-pulse 2.4s ease-out infinite}
+.feed-tabs a.selected:after{animation:tab-glow 2.8s ease-in-out infinite}
+.question-card:after{content:"";position:absolute;inset:0 auto 0 -120%;width:55%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(167,185,255,.045),transparent);transition:none}
+.question-card:hover:after{animation:card-sheen .9s ease-out}
+.vote-button.voted{animation:vote-pop .28s ease-out}
+.category-icon{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+.category-card:hover .category-icon{transform:rotate(-8deg) scale(1.1);box-shadow:0 0 24px rgba(196,245,74,.16)}
+.support-icon,.contact-icon{transition:transform .24s,background .24s}
+.support-card:hover .support-icon,.contact-card:hover .contact-icon{transform:translateY(-3px) rotate(-7deg);background:#29375c}
+.notification-link small{animation:badge-pop .35s cubic-bezier(.2,.9,.3,1.4)}
+.footer-spark{animation:slow-spin 18s linear infinite,soft-glow 4.5s ease-in-out infinite}
+@keyframes ambient-shift{from{background-position:0% 0%}to{background-position:100% 70%}}
+@keyframes hero-sheen{0%,65%{left:-35%;opacity:0}75%{opacity:1}100%{left:120%;opacity:0}}
+@keyframes orbit-turn{to{rotate:360deg}}
+@keyframes signal-pulse{0%{box-shadow:0 0 0 0 rgba(196,245,74,.42)}70%,100%{box-shadow:0 0 0 9px rgba(196,245,74,0)}}
+@keyframes tab-glow{0%,100%{box-shadow:0 0 7px rgba(196,245,74,.15)}50%{box-shadow:0 0 15px rgba(196,245,74,.55)}}
+@keyframes card-sheen{from{left:-120%}to{left:160%}}
+@keyframes vote-pop{50%{transform:scale(1.22)}}
+@keyframes badge-pop{from{transform:scale(.55)}to{transform:scale(1)}}
+@keyframes soft-glow{50%{filter:drop-shadow(0 0 12px rgba(105,135,255,.24))}}
+@media(prefers-reduced-motion:reduce){body,.hero-row:after,.hero-art .orbit-one,.hero-art .orbit-two,.eyebrow-dot,.feed-tabs a.selected:after,.notification-link small{animation:none!important}.question-card:after{display:none}}
