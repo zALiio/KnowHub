@@ -3,3 +3,4 @@
 /uploads/*
 !/uploads/.gitkeep
 /assets/uploads/avatars/*
+!/assets/uploads/avatars/.gitkeep

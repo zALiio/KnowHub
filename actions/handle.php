@@ -588,15 +588,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         redirect("edit-profile");
                     }
                     $avatarDir = __DIR__ . "/../assets/uploads/avatars";
-                    if (!is_dir($avatarDir) && !mkdir($avatarDir, 0755, true) && !is_dir($avatarDir)) {
-                        flash("error", "The profile photo could not be saved. Please try again.");
+                    if (!is_dir($avatarDir) && !@mkdir($avatarDir, 0755, true) && !is_dir($avatarDir)) {
+                        error_log("KnowHub avatar upload: could not create directory " . $avatarDir);
+                        flash("error", "The server cannot create the profile photo folder. Give Apache write access to assets/uploads/avatars and try again.");
+                        redirect("edit-profile");
+                    }
+                    if (!is_writable($avatarDir)) {
+                        error_log("KnowHub avatar upload: directory is not writable: " . $avatarDir);
+                        flash("error", "The server cannot save profile photos yet. Give Apache write access to assets/uploads/avatars and try again.");
                         redirect("edit-profile");
                     }
                     $avatarName = bin2hex(random_bytes(16)) . "." . $extensions[$mime];
                     $createdAvatarFile = $avatarDir . "/" . $avatarName;
                     if (!move_uploaded_file($avatar["tmp_name"], $createdAvatarFile)) {
+                        $uploadError = error_get_last();
+                        error_log("KnowHub avatar upload: move_uploaded_file failed for " . $createdAvatarFile . ($uploadError ? " (" . $uploadError["message"] . ")" : ""));
                         $createdAvatarFile = null;
-                        flash("error", "The profile photo could not be saved. Please try again.");
+                        flash("error", "The server could not store that profile photo. Check Apache write access to assets/uploads/avatars and try again.");
                         redirect("edit-profile");
                     }
                     $newAvatarPath = "assets/uploads/avatars/" . $avatarName;

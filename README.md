@@ -51,7 +51,7 @@ If you already have KnowHub data, do not re-import `schema.sql`: it drops and re
 
 To grant moderation access, run `UPDATE users SET role='moderator' WHERE username='your_username';` in phpMyAdmin or the MySQL client. Ask the moderator to sign out and back in to refresh their session. Keep moderator access limited to trusted community maintainers.
 
-Uploaded profile photos are limited to 2 MB and accepted as JPG, PNG, or WebP. Apache/PHP must allow file uploads and write access to `assets/uploads/avatars/`.
+Uploaded profile photos are limited to 2 MB and accepted as JPG, PNG, or WebP. Apache/PHP must allow file uploads and the Apache runtime account must have write access to `assets/uploads/avatars/`. If uploads fail on macOS/XAMPP, check that this folder exists in your checkout and grant the account running Apache permission to write to it; the app will show this specific issue when saving a photo.
 
 ### Populate an existing demo database
 

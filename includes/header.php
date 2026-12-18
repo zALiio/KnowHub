@@ -9,7 +9,7 @@ $me = current_user();
   <title><?= e($title) ?> · KnowHub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261218-community-hub">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261218-search-refresh">
 </head>
 <body>
 <header class="topbar"><div class="nav-shell">
@@ -29,7 +29,7 @@ $me = current_user();
   <form class="nav-search" action="index.php" method="get"><input type="hidden" name="page" value="search"><label class="sr-only" for="nav-q">Search questions</label><span class="search-icon" aria-hidden="true">⌕</span><input id="nav-q" name="q" type="search" placeholder="Search questions..." value="<?= $page ===
   "search"
       ? e($_GET["q"] ?? "")
-      : "" ?>"><kbd>⌘ K</kbd></form>
+      : "" ?>"></form>
   <?php $notificationHref = $me
       ? url("notifications")
       : url("login", ["return" => url("notifications")]); ?>

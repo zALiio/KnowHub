@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "Help center": "مركز المساعدة", "Contact us": "تواصل معنا", "Guidelines & help": "الإرشادات والمساعدة",
     "Curiosity looks good on you.": "الفضول يليق بك.", "Explore the feed": "استكشف المنشورات",
     "Start a conversation": "ابدأ نقاشاً", "Browse topics": "تصفح المواضيع",
-    "No questions from": "لا توجد أسئلة من", "Share": "مشاركة", "ANSWERED": "تمت الإجابة",
+    "No questions from": "لا توجد أسئلة من", "Share": "مشاركة", "↗ Share": "↗ مشاركة", "✓ Answered": "✓ تمت الإجابة", "ANSWERED": "تمت الإجابة",
     "YOUR READING LIST": "قائمة قراءتك", "Saved questions": "الأسئلة المحفوظة",
     "Keep thoughtful questions close and come back when you have time to explore.": "احتفظ بالأسئلة المهمة وعد إليها عندما يتاح لك وقت للاستكشاف.",
     "Your saved list is empty": "قائمتك المحفوظة فارغة", "Save questions that you want to read again.": "احفظ الأسئلة التي تريد قراءتها لاحقاً.",
@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "Computer Networks": "شبكات الحاسوب", Cybersecurity: "الأمن السيبراني", "Data Science": "علم البيانات",
     "Database Systems": "قواعد البيانات", "Machine Learning": "تعلم الآلة", "Web Development": "تطوير الويب",
     Python: "بايثون", Hidden: "مخفي", "Upvote": "تصويت إيجابي", Downvote: "تصويت سلبي",
-    "Share": "مشاركة", Answered: "تمت الإجابة", "Page": "الصفحة", "Older": "الأقدم", "Newer": "الأحدث",
+    "Share": "مشاركة", "↗ Share": "↗ مشاركة", Answered: "تمت الإجابة", "✓ Answered": "✓ تمت الإجابة", "Page": "الصفحة", "Older": "الأقدم", "Newer": "الأحدث",
     "Ask what you’re curious about. Share what you’ve figured out. Your next “aha” might be one conversation away.": "اسأل عمّا يثير فضولك وشارك ما تعلمته. قد تبدأ فكرتك الجديدة من نقاش واحد.",
     "Unanswered questions": "أسئلة بلا إجابة", Contact: "تواصل", "Study Lounge": "مساحة الدراسة",
     "See all": "عرض الكل", "Find a post": "اعثر على منشور", "Go to sign in": "انتقل لتسجيل الدخول",
@@ -115,6 +115,9 @@ document.addEventListener("DOMContentLoaded", () => {
     "Your profile": "ملفك الشخصي", "Search in content": "ابحث في المحتوى",
     "Questions and answers": "الأسئلة والإجابات", "Follow your curiosity": "اتبع فضولك",
     "This student": "هذا الطالب", "Your vote could not be saved.": "تعذر حفظ تصويتك.",
+    "The server cannot create the profile photo folder. Give Apache write access to assets/uploads/avatars and try again.": "تعذر إنشاء مجلد الصور الشخصية على الخادم. امنح Apache صلاحية الكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
+    "The server cannot save profile photos yet. Give Apache write access to assets/uploads/avatars and try again.": "لا يستطيع الخادم حفظ الصور الشخصية حالياً. امنح Apache صلاحية الكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
+    "The server could not store that profile photo. Check Apache write access to assets/uploads/avatars and try again.": "تعذر حفظ الصورة على الخادم. تحقق من صلاحية Apache للكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
   };
   const englishLabels = Object.fromEntries(Object.entries(arabicLabels).map(([english, arabic]) => [arabic, english]));
   const languageButton = document.querySelector("[data-language-toggle]");
@@ -132,12 +135,24 @@ document.addEventListener("DOMContentLoaded", () => {
       const communityStats = clean.match(/^(\d+) members? · (\d+) posts?$/);
       const page = clean.match(/^Page (\d+) of (\d+)$/);
       const found = clean.match(/^(\d+) found$/);
+      const relativeTime = clean.match(/^(\d+)(m|h|d) ago$/);
       if (joined) translated = `تاريخ الانضمام: ${joined[1]}`;
       else if (count) translated = `${count[1]} ${count[2] === "posts" ? "منشور" : "إجابة"}`;
       else if (communityCount) translated = `${communityCount[1]} ${communityCount[1] === "1" ? "مجتمع" : "مجتمعات"}`;
       else if (communityStats) translated = `${communityStats[1]} ${communityStats[1] === "1" ? "عضو" : "أعضاء"} · ${communityStats[2]} ${communityStats[2] === "1" ? "منشور" : "منشورات"}`;
       else if (page) translated = `الصفحة ${page[1]} من ${page[2]}`;
       else if (found) translated = `${found[1]} نتيجة`;
+      else if (clean === "just now") translated = "الآن";
+      else if (relativeTime) {
+        const amount = Number(relativeTime[1]);
+        const unit = relativeTime[2];
+        const forms = {
+          m: amount === 1 ? "دقيقة واحدة" : amount === 2 ? "دقيقتان" : amount <= 10 ? `${amount} دقائق` : `${amount} دقيقة`,
+          h: amount === 1 ? "ساعة واحدة" : amount === 2 ? "ساعتان" : amount <= 10 ? `${amount} ساعات` : `${amount} ساعة`,
+          d: amount === 1 ? "يوم واحد" : amount === 2 ? "يومان" : amount <= 10 ? `${amount} أيام` : `${amount} يوم`,
+        };
+        translated = `منذ ${forms[unit]}`;
+      }
     }
     return translated ? value.replace(clean, translated) : value;
   };
@@ -340,13 +355,4 @@ document.addEventListener("DOMContentLoaded", () => {
       observer.observe(card);
     });
   }
-  const searchInput = document.querySelector(
-    '.nav-search input[type="search"]',
-  );
-  document.addEventListener("keydown", (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault();
-      searchInput?.focus();
-    }
-  });
 });

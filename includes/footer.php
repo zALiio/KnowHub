@@ -16,6 +16,6 @@
     <nav class="footer-legal" aria-label="More information"><a href="<?= e(url("help")) ?>">Guidelines &amp; help</a><a href="<?= e(url("contact")) ?>">Contact</a><button type="button" data-back-to-top>Back to top ↑</button></nav>
   </div>
 </footer>
-<script src="assets/js/app.js?v=20261218-community-hub" defer></script>
+<script src="assets/js/app.js?v=20261218-search-refresh" defer></script>
 </body>
 </html>
