@@ -6,6 +6,10 @@ document.addEventListener("DOMContentLoaded", () => {
     toggle.setAttribute("aria-expanded", String(open));
     nav?.classList.toggle("nav-open", open);
   });
+  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+    toggle?.setAttribute("aria-expanded", "false");
+    nav.classList.remove("nav-open");
+  }));
   const userToggle = document.querySelector("[data-user-toggle]");
   userToggle?.addEventListener("click", () => {
     const open = userToggle.getAttribute("aria-expanded") !== "true";
@@ -126,6 +130,22 @@ document.addEventListener("DOMContentLoaded", () => {
     field.addEventListener("input", update);
     update();
   });
+  const backToTop = document.querySelector("[data-back-to-top]");
+  backToTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        currentObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+    document.querySelectorAll(".support-card,.contact-card,.category-card,.side-card,.answer-card,.moderation-card").forEach((card) => {
+      card.classList.add("reveal-on-scroll");
+      observer.observe(card);
+    });
+  }
   const searchInput = document.querySelector(
     '.nav-search input[type="search"]',
   );

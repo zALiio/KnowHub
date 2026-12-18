@@ -19,6 +19,8 @@ $allowedPages = [
     "bookmarks",
     "notifications",
     "moderation",
+    "help",
+    "contact",
 ];
 if (!in_array($page, $allowedPages, true)) {
     $page = "home";
