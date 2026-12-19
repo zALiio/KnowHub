@@ -3105,6 +3105,21 @@ html[dir="rtl"] .notification-link small{right:auto;left:-3px}
 .community-hero-main p{max-width:700px;margin:0 0 9px;color:#b8c2da}
 .community-creator{color:#8794b2;font-size:11px}.community-creator a{color:#b9c6ff;font-weight:700}
 .community-hero-actions{display:flex;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;gap:9px}
+.community-invite-form{display:grid;gap:7px;width:min(100%,520px);margin:19px 0 0 auto;padding-top:16px;border-top:1px solid rgba(151,168,221,.13)}
+.community-invite-form label{color:#c5cde4;font-size:12px;font-weight:700}
+.community-invite-form>div{display:flex;gap:8px}
+.community-invite-form input{min-width:0;flex:1;padding:10px 12px;border:1px solid rgba(139,157,255,.24);border-radius:11px;background:#0e1528;color:#edf0ff;font:inherit}
+.community-invite-form input:focus{outline:2px solid rgba(126,151,255,.55);outline-offset:1px}
+.community-invite-form .button{white-space:nowrap}
+.notification-invitation{display:flex;align-items:center;gap:13px;padding:16px 18px}
+.notification-invitation.unread{background:rgba(86,107,226,.11)}
+.notification-invitation .notification-copy{display:grid;gap:4px;min-width:0;flex:1}
+.notification-invitation .notification-copy strong{overflow-wrap:anywhere}
+.notification-invitation .notification-copy small{color:#8995b3}
+.notification-invitation-actions{display:flex;gap:7px;flex-wrap:wrap}
+.notification-invitation-actions form{margin:0}
+.notification-invitation-actions .button{min-height:34px;padding:7px 11px;font-size:12px}
+.community-invitation-status{color:#abb7d4;font-size:12px}
 .community-feed-section{max-width:920px;margin:0 auto 50px}
 .community-feed-section .section-heading{margin:28px 0 16px}
 .community-feed-section .question-card{margin-bottom:14px}
@@ -3125,7 +3140,7 @@ html[dir="rtl"] .notification-link small{right:auto;left:-3px}
 .community-note>div{display:grid;gap:6px}.community-note>div>p{margin:0}.community-note>div>a{color:#9eafff;font-size:11px;font-weight:700}
 .surface-form .field-hint a{color:#aabaff;text-decoration:underline}
 @media(max-width:900px){.community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.community-create-layout{grid-template-columns:1fr;max-width:640px;margin-top:32px}.community-create-aside{min-height:230px}.community-create-orbit{right:4%;bottom:-15px;transform:scale(.8)}.community-hero{align-items:flex-start;flex-direction:column}.community-hero-actions{justify-content:flex-start}}
-@media(max-width:600px){.community-directory-intro{align-items:flex-start;flex-direction:column;padding:32px 0 24px}.community-directory-intro .button{width:100%}.community-directory-heading{align-items:flex-start;flex-direction:column;gap:4px}.community-grid{grid-template-columns:1fr;gap:11px}.community-card-main{min-height:170px}.community-hero{margin:20px 0;padding:19px 16px}.community-hero-main{gap:12px}.community-hero-mark{flex-basis:48px;width:48px;height:48px;border-radius:15px}.community-hero-actions,.community-hero-actions form,.community-hero-actions .button{width:100%}.community-hero-actions form .button{width:100%}.community-create-layout{margin:24px auto 45px}.community-create-aside{min-height:200px;padding-right:105px}.community-create-icon{margin-bottom:18px}.community-create-aside h1{font-size:2.5rem}.community-create-orbit{right:-4%;bottom:-4px;width:115px;height:115px}.community-create-form{padding:20px 17px}.community-feed-section{margin-bottom:35px}}
+@media(max-width:600px){.community-directory-intro{align-items:flex-start;flex-direction:column;padding:32px 0 24px}.community-directory-intro .button{width:100%}.community-directory-heading{align-items:flex-start;flex-direction:column;gap:4px}.community-grid{grid-template-columns:1fr;gap:11px}.community-card-main{min-height:170px}.community-hero{margin:20px 0;padding:19px 16px}.community-hero-main{gap:12px}.community-hero-mark{flex-basis:48px;width:48px;height:48px;border-radius:15px}.community-hero-actions,.community-hero-actions form,.community-hero-actions .button{width:100%}.community-hero-actions form .button{width:100%}.community-invite-form{width:100%;margin-top:16px}.community-invite-form>div{flex-direction:column}.community-invite-form .button{width:100%}.notification-invitation{align-items:flex-start;flex-wrap:wrap;padding:14px}.notification-invitation-actions{width:100%;padding-left:51px}.notification-invitation-actions form,.notification-invitation-actions .button{flex:1}.community-create-layout{margin:24px auto 45px}.community-create-aside{min-height:200px;padding-right:105px}.community-create-icon{margin-bottom:18px}.community-create-aside h1{font-size:2.5rem}.community-create-orbit{right:-4%;bottom:-4px;width:115px;height:115px}.community-create-form{padding:20px 17px}.community-feed-section{margin-bottom:35px}}
 html[dir="rtl"] .community-card-arrow{right:auto;left:0}html[dir="rtl"] .community-hero-main,html[dir="rtl"] .community-directory-intro,html[dir="rtl"] .community-directory-heading,html[dir="rtl"] .community-card-bottom,html[dir="rtl"] .community-create-note{direction:rtl}
 @media(prefers-reduced-motion:reduce){.community-card,.community-card-arrow,.community-create-orbit{animation:none!important;transition:none!important}}
 

@@ -40,6 +40,8 @@ try {
     $pdo->query("SELECT community_id FROM questions LIMIT 0");
     $pdo->query("SELECT id FROM communities LIMIT 0");
     $pdo->query("SELECT community_id FROM community_members LIMIT 0");
+    $pdo->query("SELECT community_id,community_invite_id FROM notifications LIMIT 0");
+    $pdo->query("SELECT id,status FROM community_invites LIMIT 0");
 } catch (Throwable) {
     http_response_code(503);
     require __DIR__ . "/pages/setup.php";
@@ -253,7 +255,7 @@ if ($page === "notifications") {
     $title = "Notifications";
     require_login();
     $s = $pdo->prepare(
-        "SELECT n.*,actor.full_name actor_name,actor.username actor_username,actor.avatar_path actor_avatar,q.title question_title FROM notifications n JOIN users actor ON actor.id=n.actor_id LEFT JOIN questions q ON q.id=n.question_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 60",
+        "SELECT n.*,actor.full_name actor_name,actor.username actor_username,actor.avatar_path actor_avatar,q.title question_title,cm.name community_name,ci.status invitation_status FROM notifications n JOIN users actor ON actor.id=n.actor_id LEFT JOIN questions q ON q.id=n.question_id LEFT JOIN communities cm ON cm.id=n.community_id LEFT JOIN community_invites ci ON ci.id=n.community_invite_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 60",
     );
     $s->execute([current_user()["id"]]);
     $notifications = $s->fetchAll();

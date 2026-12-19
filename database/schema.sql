@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS knowhub CHARACTER SET utf8mb4 COLLATE utf8mb4_unic
 USE knowhub;
 
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS reports, notifications, follows, bookmarks, answer_votes, question_votes, question_tags, tags, answers, questions, community_members, communities, categories, users;
+DROP TABLE IF EXISTS reports, notifications, community_invites, follows, bookmarks, answer_votes, question_votes, question_tags, tags, answers, questions, community_members, communities, categories, users;
 SET FOREIGN_KEY_CHECKS=1;
 
 CREATE TABLE users (
@@ -120,6 +120,22 @@ CREATE TABLE reports (
 
 ALTER TABLE questions ADD CONSTRAINT fk_questions_accepted_answer FOREIGN KEY(accepted_answer_id) REFERENCES answers(id) ON DELETE SET NULL;
 
+CREATE TABLE community_invites (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  community_id BIGINT UNSIGNED NOT NULL,
+  inviter_id BIGINT UNSIGNED NOT NULL,
+  invitee_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  responded_at TIMESTAMP NULL,
+  CONSTRAINT chk_community_invite_status CHECK(status IN ('pending','accepted','declined')),
+  CONSTRAINT fk_community_invites_community FOREIGN KEY(community_id) REFERENCES communities(id) ON DELETE CASCADE,
+  CONSTRAINT fk_community_invites_inviter FOREIGN KEY(inviter_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_community_invites_invitee FOREIGN KEY(invitee_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_community_invites_inbox (invitee_id, status, created_at),
+  INDEX idx_community_invites_community (community_id, invitee_id, status)
+) ENGINE=InnoDB;
+
 CREATE TABLE notifications (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   recipient_id BIGINT UNSIGNED NOT NULL,
@@ -127,15 +143,19 @@ CREATE TABLE notifications (
   type VARCHAR(24) NOT NULL,
   question_id BIGINT UNSIGNED NULL,
   answer_id BIGINT UNSIGNED NULL,
+  community_id BIGINT UNSIGNED NULL,
+  community_invite_id BIGINT UNSIGNED NULL,
   vote_value TINYINT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   read_at TIMESTAMP NULL,
-  CONSTRAINT chk_notification_type CHECK(type IN ('follow','answer','accepted','question_vote','answer_vote')),
+  CONSTRAINT chk_notification_type CHECK(type IN ('follow','answer','accepted','question_vote','answer_vote','community_invite')),
   CONSTRAINT chk_notification_vote CHECK(vote_value IS NULL OR vote_value IN (-1,1)),
   CONSTRAINT fk_notifications_recipient FOREIGN KEY(recipient_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_notifications_actor FOREIGN KEY(actor_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_notifications_question FOREIGN KEY(question_id) REFERENCES questions(id) ON DELETE CASCADE,
   CONSTRAINT fk_notifications_answer FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE CASCADE,
+  CONSTRAINT fk_notifications_community FOREIGN KEY(community_id) REFERENCES communities(id) ON DELETE CASCADE,
+  CONSTRAINT fk_notifications_community_invite FOREIGN KEY(community_invite_id) REFERENCES community_invites(id) ON DELETE CASCADE,
   INDEX idx_notifications_inbox (recipient_id, read_at, created_at)
 ) ENGINE=InnoDB;
 

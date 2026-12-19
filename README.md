@@ -47,7 +47,7 @@ KnowHub is a student knowledge-sharing platform for computer science and AI. It 
 
 ### Upgrade an existing database
 
-If you already have KnowHub data, do not re-import `schema.sql`: it drops and recreates the tables. If social features are not installed yet, import `database/migrate-social-features.sql` once, then `database/migrate-community-safety.sql` once. Finally import `database/migrate-communities.sql` once to add member-created communities and optional community posts. These migrations preserve existing content. If the earlier migrations are already installed, import only the community migration.
+If you already have KnowHub data, do not re-import `schema.sql`: it drops and recreates the tables. If social features are not installed yet, import `database/migrate-social-features.sql` once, then `database/migrate-community-safety.sql` once. Import `database/migrate-communities.sql` once to add member-created communities and optional community posts, then `database/migrate-community-invitations.sql` once to enable in-app invitations. These migrations preserve existing content. If earlier migrations are already installed, import only the ones that have not been applied.
 
 To grant moderation access, run `UPDATE users SET role='moderator' WHERE username='your_username';` in phpMyAdmin or the MySQL client. Ask the moderator to sign out and back in to refresh their session. Keep moderator access limited to trusted community maintainers.
 
@@ -81,7 +81,7 @@ All page requests use the small front controller at `index.php`:
 - `?page=question&id=…` — question details, votes, answers, accepted answer, bookmarking, and owner controls.
 - `?page=ask` — create a question.
 - `?page=categories` and `?page=category&slug=…` — topic directory and topic feed.
-- `?page=communities`, `?page=start-community`, and `?page=community&id=…` — discover, create, join, and post within communities.
+- `?page=communities`, `?page=start-community`, and `?page=community&id=…` — discover, create, join, invite members to, and post within communities.
 - `?page=search&q=…` — search titles, descriptions, categories, and tags.
 - `?page=login` and `?page=register` — authentication.
 - `?page=profile&username=…` and `?page=edit-profile` — student profiles.

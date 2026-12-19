@@ -461,6 +461,81 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     flash("success", "You joined the community.");
                 }
                 redirect("community", ["id" => $communityId]);
+            case "community_invite_create":
+                require_login();
+                $communityId = max(0, (int) ($_POST["community_id"] ?? 0));
+                $inviteeInput = mb_strtolower(post_string("invitee", 190));
+                $communityCheck = $pdo->prepare("SELECT id,creator_id FROM communities WHERE id=?");
+                $communityCheck->execute([$communityId]);
+                $communityRow = $communityCheck->fetch();
+                if (!$communityRow || (int) $communityRow["creator_id"] !== (int) current_user()["id"]) {
+                    flash("error", "Only the community creator can invite members.");
+                    redirect("community", ["id" => $communityId]);
+                }
+                if ($inviteeInput === "" || (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $inviteeInput) && !filter_var($inviteeInput, FILTER_VALIDATE_EMAIL))) {
+                    flash("error", "Enter a valid username or email address.");
+                    redirect("community", ["id" => $communityId]);
+                }
+                $userCheck = $pdo->prepare("SELECT id FROM users WHERE LOWER(username)=? OR LOWER(email)=? LIMIT 1");
+                $userCheck->execute([$inviteeInput, $inviteeInput]);
+                $inviteeId = (int) ($userCheck->fetchColumn() ?: 0);
+                if (!$inviteeId) {
+                    flash("error", "No KnowHub account was found for that username or email.");
+                    redirect("community", ["id" => $communityId]);
+                }
+                if ($inviteeId === (int) current_user()["id"]) {
+                    flash("error", "You are already the creator of this community.");
+                    redirect("community", ["id" => $communityId]);
+                }
+                $membership = $pdo->prepare("SELECT 1 FROM community_members WHERE community_id=? AND user_id=?");
+                $membership->execute([$communityId, $inviteeId]);
+                if ($membership->fetchColumn()) {
+                    flash("info", "That person is already a member of this community.");
+                    redirect("community", ["id" => $communityId]);
+                }
+                $pending = $pdo->prepare("SELECT 1 FROM community_invites WHERE community_id=? AND invitee_id=? AND status='pending'");
+                $pending->execute([$communityId, $inviteeId]);
+                if ($pending->fetchColumn()) {
+                    flash("info", "An invitation is already waiting for that person.");
+                    redirect("community", ["id" => $communityId]);
+                }
+                $pdo->beginTransaction();
+                $pdo->prepare("INSERT INTO community_invites(community_id,inviter_id,invitee_id) VALUES(?,?,?)")
+                    ->execute([$communityId, current_user()["id"], $inviteeId]);
+                $inviteId = (int) $pdo->lastInsertId();
+                $pdo->prepare("INSERT INTO notifications(recipient_id,actor_id,type,community_id,community_invite_id) VALUES(?,?,'community_invite',?,?)")
+                    ->execute([$inviteeId, current_user()["id"], $communityId, $inviteId]);
+                $pdo->commit();
+                flash("success", "Invitation sent.");
+                redirect("community", ["id" => $communityId]);
+            case "community_invitation_respond":
+                require_login();
+                $inviteId = max(0, (int) ($_POST["invite_id"] ?? 0));
+                $decision = (string) ($_POST["decision"] ?? "");
+                if (!in_array($decision, ["accepted", "declined"], true)) {
+                    flash("error", "Choose whether to accept or decline the invitation.");
+                    redirect("notifications");
+                }
+                $pdo->beginTransaction();
+                $inviteQuery = $pdo->prepare("SELECT id,community_id,status FROM community_invites WHERE id=? AND invitee_id=? FOR UPDATE");
+                $inviteQuery->execute([$inviteId, current_user()["id"]]);
+                $invite = $inviteQuery->fetch();
+                if (!$invite || $invite["status"] !== "pending") {
+                    $pdo->rollBack();
+                    flash("info", "This invitation is no longer pending.");
+                    redirect("notifications");
+                }
+                $pdo->prepare("UPDATE community_invites SET status=?,responded_at=CURRENT_TIMESTAMP WHERE id=?")
+                    ->execute([$decision, $inviteId]);
+                if ($decision === "accepted") {
+                    $pdo->prepare("INSERT IGNORE INTO community_members(community_id,user_id,role) VALUES(?,?,'member')")
+                        ->execute([$invite["community_id"], current_user()["id"]]);
+                }
+                $pdo->prepare("UPDATE notifications SET read_at=COALESCE(read_at,CURRENT_TIMESTAMP) WHERE community_invite_id=? AND recipient_id=?")
+                    ->execute([$inviteId, current_user()["id"]]);
+                $pdo->commit();
+                flash("success", $decision === "accepted" ? "You joined the community." : "Invitation declined.");
+                redirect($decision === "accepted" ? "community" : "notifications", $decision === "accepted" ? ["id" => (int) $invite["community_id"]] : []);
             case "notifications_read_all":
                 require_login();
                 $pdo->prepare(
