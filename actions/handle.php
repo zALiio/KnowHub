@@ -302,9 +302,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         "my_vote" => user_vote($kind, $id, (int) current_user()["id"]),
                     ]);
                 }
-                redirect("question", [
-                    "id" => (int) ($_POST["question_id"] ?? $id),
-                ]);
+                $returnParams = $_GET;
+                unset($returnParams["page"]);
+                redirect($page, $returnParams);
             case "accept_answer":
                 require_login();
                 $qid = (int) ($_POST["question_id"] ?? 0);

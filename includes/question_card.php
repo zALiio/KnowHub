@@ -2,11 +2,10 @@
 $cardVote = current_user()
     ? user_vote("question", (int) $q["id"], (int) current_user()["id"])
     : 0;
-$ajaxVoteAttribute = current_user() ? "data-ajax-vote" : "";
 ?>
 <article class="question-card">
   <div class="vote-rail">
-    <form method="post" action="<?= e(url($page, $_GET)) ?>" <?= $ajaxVoteAttribute ?>>
+    <form method="post" action="<?= e(url($page, $_GET)) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="vote">
       <input type="hidden" name="kind" value="question">
@@ -15,7 +14,7 @@ $ajaxVoteAttribute = current_user() ? "data-ajax-vote" : "";
       <button class="vote-button <?= $cardVote === 1 ? "voted" : "" ?>" name="value" value="1" aria-label="Upvote">↑</button>
     </form>
     <strong data-vote-score aria-live="polite"><?= (int) $q["vote_score"] ?></strong>
-    <form method="post" action="<?= e(url($page, $_GET)) ?>" <?= $ajaxVoteAttribute ?>>
+    <form method="post" action="<?= e(url($page, $_GET)) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="vote">
       <input type="hidden" name="kind" value="question">
@@ -23,7 +22,6 @@ $ajaxVoteAttribute = current_user() ? "data-ajax-vote" : "";
       <input type="hidden" name="question_id" value="<?= (int) $q["id"] ?>">
       <button class="vote-button down <?= $cardVote === -1 ? "voted" : "" ?>" name="value" value="-1" aria-label="Downvote">↓</button>
     </form>
-    <span class="sr-only" data-vote-feedback aria-live="polite"></span>
   </div>
   <div class="question-main">
     <div class="card-meta">

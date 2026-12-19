@@ -16,6 +16,6 @@
     <nav class="footer-legal" aria-label="More information"><a href="<?= e(url("help")) ?>">Guidelines &amp; help</a><a href="<?= e(url("contact")) ?>">Contact</a><button type="button" data-back-to-top>Back to top ↑</button></nav>
   </div>
 </footer>
-<script src="assets/js/app.js?v=20261219-vote-marker" defer></script>
+<script src="assets/js/app.js?v=20261219-vote-post" defer></script>
 </body>
 </html>

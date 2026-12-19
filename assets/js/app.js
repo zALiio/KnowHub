@@ -114,9 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "Go to the feed": "اذهب إلى المنشورات", "Let’s find your way back": "لنعد بك إلى المكان الصحيح",
     "Your profile": "ملفك الشخصي", "Search in content": "ابحث في المحتوى",
     "Questions and answers": "الأسئلة والإجابات", "Follow your curiosity": "اتبع فضولك",
-    "This student": "هذا الطالب", "Your vote could not be saved.": "تعذر حفظ تصويتك.",
-    "Your session may have expired. Refresh the page and try voting again.": "ربما انتهت جلسة الدخول. حدّث الصفحة وحاول التصويت مرة أخرى.",
-    "The server returned a page instead of vote data. Refresh the page and try again.": "أعاد الخادم صفحة بدلًا من نتيجة التصويت. حدّث الصفحة وحاول مرة أخرى.",
+    "This student": "هذا الطالب",
     "The server cannot create the profile photo folder. Give Apache write access to assets/uploads/avatars and try again.": "تعذر إنشاء مجلد الصور الشخصية على الخادم. امنح Apache صلاحية الكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
     "The server cannot save profile photos yet. Give Apache write access to assets/uploads/avatars and try again.": "لا يستطيع الخادم حفظ الصور الشخصية حالياً. امنح Apache صلاحية الكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
     "The server could not store that profile photo. Check Apache write access to assets/uploads/avatars and try again.": "تعذر حفظ الصورة على الخادم. تحقق من صلاحية Apache للكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
@@ -280,64 +278,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-confirm]").forEach((form) =>
     form.addEventListener("submit", (event) => {
       if (!window.confirm(form.dataset.confirm)) event.preventDefault();
-    }),
-  );
-  document.querySelectorAll("[data-ajax-vote]").forEach((form) =>
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const submitter = event.submitter;
-      if (!submitter || submitter.disabled) return;
-
-      const controls = form.closest(".vote-rail, .vote-inline");
-      const scope = form.closest(".question-card, .answer-card, .detail-main");
-      const feedbackHost = scope?.querySelector(".question-main") || scope || controls;
-      const feedback = document.createElement("span");
-      feedback.className = "vote-feedback";
-      feedback.setAttribute("role", "status");
-      scope?.querySelector(".vote-feedback")?.remove();
-      feedbackHost?.append(feedback);
-      const formData = new FormData(form);
-      formData.set("_ajax", "1");
-      if (submitter.name) formData.set(submitter.name, submitter.value);
-      submitter.disabled = true;
-      controls?.setAttribute("aria-busy", "true");
-
-      try {
-        const response = await fetch(form.action || window.location.href, {
-          method: "POST",
-          body: formData,
-          headers: {
-            Accept: "application/json",
-            "X-Requested-With": "XMLHttpRequest",
-          },
-          credentials: "same-origin",
-        });
-        const contentType = response.headers.get("content-type") || "";
-        if (!contentType.toLowerCase().includes("application/json")) {
-          throw new Error(response.redirected
-            ? "Your session may have expired. Refresh the page and try voting again."
-            : "The server returned a page instead of vote data. Refresh the page and try again.");
-        }
-        const result = await response.json();
-        if (!response.ok || !result.ok) {
-          throw new Error(result.error || "Your vote could not be saved.");
-        }
-
-        const score = scope?.querySelector("[data-vote-score]");
-        if (score) score.textContent = String(result.score);
-        controls?.querySelectorAll('button[name="value"]').forEach((button) => {
-          button.classList.toggle("voted", Number(button.value) === result.my_vote);
-        });
-        feedback.textContent = "Vote saved.";
-        window.setTimeout(() => feedback.remove(), 1800);
-      } catch (error) {
-        feedback.textContent = error instanceof Error
-          ? error.message
-          : "Your vote could not be saved. Check your connection and try again.";
-      } finally {
-        submitter.disabled = false;
-        controls?.removeAttribute("aria-busy");
-      }
     }),
   );
   document.querySelectorAll("[data-count]").forEach((counter) => {
