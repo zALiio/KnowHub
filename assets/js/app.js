@@ -115,6 +115,8 @@ document.addEventListener("DOMContentLoaded", () => {
     "Your profile": "ملفك الشخصي", "Search in content": "ابحث في المحتوى",
     "Questions and answers": "الأسئلة والإجابات", "Follow your curiosity": "اتبع فضولك",
     "This student": "هذا الطالب", "Your vote could not be saved.": "تعذر حفظ تصويتك.",
+    "Your session may have expired. Refresh the page and try voting again.": "ربما انتهت جلسة الدخول. حدّث الصفحة وحاول التصويت مرة أخرى.",
+    "The server returned a page instead of vote data. Refresh the page and try again.": "أعاد الخادم صفحة بدلًا من نتيجة التصويت. حدّث الصفحة وحاول مرة أخرى.",
     "The server cannot create the profile photo folder. Give Apache write access to assets/uploads/avatars and try again.": "تعذر إنشاء مجلد الصور الشخصية على الخادم. امنح Apache صلاحية الكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
     "The server cannot save profile photos yet. Give Apache write access to assets/uploads/avatars and try again.": "لا يستطيع الخادم حفظ الصور الشخصية حالياً. امنح Apache صلاحية الكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
     "The server could not store that profile photo. Check Apache write access to assets/uploads/avatars and try again.": "تعذر حفظ الصورة على الخادم. تحقق من صلاحية Apache للكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
@@ -308,6 +310,12 @@ document.addEventListener("DOMContentLoaded", () => {
           },
           credentials: "same-origin",
         });
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.toLowerCase().includes("application/json")) {
+          throw new Error(response.redirected
+            ? "Your session may have expired. Refresh the page and try voting again."
+            : "The server returned a page instead of vote data. Refresh the page and try again.");
+        }
         const result = await response.json();
         if (!response.ok || !result.ok) {
           throw new Error(result.error || "Your vote could not be saved.");

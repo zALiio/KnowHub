@@ -6,7 +6,7 @@ $ajaxVoteAttribute = current_user() ? "data-ajax-vote" : "";
 ?>
 <article class="question-card">
   <div class="vote-rail">
-    <form method="post" <?= $ajaxVoteAttribute ?>>
+    <form method="post" action="<?= e(url($page, $_GET)) ?>" <?= $ajaxVoteAttribute ?>>
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="vote">
       <input type="hidden" name="kind" value="question">
@@ -15,7 +15,7 @@ $ajaxVoteAttribute = current_user() ? "data-ajax-vote" : "";
       <button class="vote-button <?= $cardVote === 1 ? "voted" : "" ?>" name="value" value="1" aria-label="Upvote">↑</button>
     </form>
     <strong data-vote-score aria-live="polite"><?= (int) $q["vote_score"] ?></strong>
-    <form method="post" <?= $ajaxVoteAttribute ?>>
+    <form method="post" action="<?= e(url($page, $_GET)) ?>" <?= $ajaxVoteAttribute ?>>
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="vote">
       <input type="hidden" name="kind" value="question">

@@ -88,8 +88,10 @@ function verify_csrf(): void
 }
 function is_ajax_request(): bool
 {
-    return strtolower((string) ($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "")) ===
-        "xmlhttprequest";
+    $requestedWith = strtolower((string) ($_SERVER["HTTP_X_REQUESTED_WITH"] ?? ""));
+    $accept = strtolower((string) ($_SERVER["HTTP_ACCEPT"] ?? ""));
+    return $requestedWith === "xmlhttprequest" ||
+        str_contains($accept, "application/json");
 }
 function json_response(array $payload, int $status = 200): never
 {
