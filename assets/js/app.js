@@ -114,7 +114,8 @@ document.addEventListener("DOMContentLoaded", () => {
     "Go to the feed": "اذهب إلى المنشورات", "Let’s find your way back": "لنعد بك إلى المكان الصحيح",
     "Your profile": "ملفك الشخصي", "Search in content": "ابحث في المحتوى",
     "Questions and answers": "الأسئلة والإجابات", "Follow your curiosity": "اتبع فضولك",
-    "This student": "هذا الطالب",
+    "This student": "هذا الطالب", "Vote updated.": "تم تحديث التصويت.",
+    "Vote could not be saved.": "تعذر حفظ التصويت.",
     "The server cannot create the profile photo folder. Give Apache write access to assets/uploads/avatars and try again.": "تعذر إنشاء مجلد الصور الشخصية على الخادم. امنح Apache صلاحية الكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
     "The server cannot save profile photos yet. Give Apache write access to assets/uploads/avatars and try again.": "لا يستطيع الخادم حفظ الصور الشخصية حالياً. امنح Apache صلاحية الكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
     "The server could not store that profile photo. Check Apache write access to assets/uploads/avatars and try again.": "تعذر حفظ الصورة على الخادم. تحقق من صلاحية Apache للكتابة في assets/uploads/avatars ثم حاول مرة أخرى.",
@@ -278,6 +279,67 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-confirm]").forEach((form) =>
     form.addEventListener("submit", (event) => {
       if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    }),
+  );
+  document.querySelectorAll("[data-ajax-vote]").forEach((form) =>
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitter = event.submitter;
+      if (!submitter || submitter.disabled) return;
+
+      const controls = form.closest(".vote-rail, .vote-inline");
+      const scope = form.closest(".question-card, .answer-card, .question-detail");
+      if (!controls || !scope) return;
+
+      const buttons = [...controls.querySelectorAll('button[name="value"]')];
+      const score = scope.querySelector("[data-vote-score]");
+      const previousVote = Number(controls.querySelector('button.voted[name="value"]')?.value || 0);
+      const requestedVote = Number(submitter.value);
+      const nextVote = previousVote === requestedVote ? 0 : requestedVote;
+      const scoreBefore = Number.parseInt(score?.textContent || "", 10);
+      const paintVote = (vote, value) => {
+        buttons.forEach((button) => {
+          button.classList.toggle("voted", Number(button.value) === vote);
+        });
+        if (score && Number.isFinite(value)) score.textContent = String(value);
+      };
+
+      paintVote(nextVote, Number.isFinite(scoreBefore) ? scoreBefore + nextVote - previousVote : scoreBefore);
+      let status = controls.querySelector("[data-vote-feedback]");
+      if (!status) {
+        status = document.createElement("span");
+        status.className = "sr-only";
+        status.dataset.voteFeedback = "";
+        status.setAttribute("aria-live", "polite");
+        controls.append(status);
+      }
+      status.textContent = "Vote updated.";
+      buttons.forEach((button) => { button.disabled = true; });
+      controls.setAttribute("aria-busy", "true");
+
+      try {
+        const formData = new FormData(form);
+        formData.set("_ajax", "1");
+        formData.set(submitter.name, submitter.value);
+        const response = await fetch(form.action || window.location.href, {
+          method: "POST",
+          body: formData,
+          headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+          credentials: "same-origin",
+        });
+        if (!(response.headers.get("content-type") || "").toLowerCase().includes("application/json")) return;
+        const result = await response.json();
+        if (response.ok && result.ok) {
+          paintVote(Number(result.my_vote), Number(result.score));
+        } else {
+          status.textContent = result.error || "Vote could not be saved.";
+        }
+      } catch (error) {
+        // Keep the optimistic vote visible if this server cannot return JSON.
+      } finally {
+        buttons.forEach((button) => { button.disabled = false; });
+        controls.removeAttribute("aria-busy");
+      }
     }),
   );
   document.querySelectorAll("[data-count]").forEach((counter) => {
