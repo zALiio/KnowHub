@@ -290,12 +290,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const controls = form.closest(".vote-rail, .vote-inline");
       const scope = form.closest(".question-card, .answer-card, .detail-main");
+      const feedbackHost = scope?.querySelector(".question-main") || scope || controls;
       const feedback = document.createElement("span");
       feedback.className = "vote-feedback";
       feedback.setAttribute("role", "status");
-      controls?.querySelector(".vote-feedback")?.remove();
-      controls?.append(feedback);
+      scope?.querySelector(".vote-feedback")?.remove();
+      feedbackHost?.append(feedback);
       const formData = new FormData(form);
+      formData.set("_ajax", "1");
       if (submitter.name) formData.set(submitter.name, submitter.value);
       submitter.disabled = true;
       controls?.setAttribute("aria-busy", "true");

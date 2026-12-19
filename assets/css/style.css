@@ -765,6 +765,13 @@ h3 {
   text-align: center;
   max-width: 10rem;
 }
+.question-main > .vote-feedback,.answer-card > .vote-feedback,.detail-main > .vote-feedback {
+  display:block;
+  width:fit-content;
+  max-width:min(100%, 28rem);
+  margin-top:9px;
+  text-align:start;
+}
 .vote-button.down {
   font-size: 17px;
 }
